@@ -1,9 +1,0 @@
-[
-  {
-    "tool": "calculator",
-    "proposed_by": "llm",
-    "reason": "evaluate an arithmetic expression exactly",
-    "evidence": "annual leave entitlement; sick leave entitlement; parental leave entitlement; business travel and expense claims",
-    "verdict": "rejected: nothing the requester said calls for it"
-  }
-]

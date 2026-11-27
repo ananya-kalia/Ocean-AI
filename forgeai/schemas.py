@@ -126,7 +126,8 @@ class AgentDefinition(BaseModel):
 # --------------------------------------------------------------------------------- evals
 class EvalCase(BaseModel):
     id: str
-    type: Literal["answerable", "multi_doc", "ambiguous", "out_of_scope", "ungroundable", "tool"]
+    type: Literal["answerable", "multi_doc", "ambiguous", "scenario", "false_premise", "out_of_scope", "ungroundable",
+                  "tool"]
     question: str
     expected_behavior: Literal["answer", "refuse"]
     expected_sources: list[str] = []

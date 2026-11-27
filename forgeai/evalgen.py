@@ -220,6 +220,49 @@ class EvalGenerator:
             self._case_from_qa(QA(vague, qa.answer, qa.facts, qa.quote, qa.chunk), "ambiguous",
                                provenance={"prompt": "evalgen_single + evalgen_ambiguous", "original_question": qa.question})
 
+    # ------------------------------------------------------- scenario / false premise
+    def _rewrite(self, prompt_name: str, **kw) -> str:
+        try:
+            q = self.llm.structured([{"role": "user", "content": prompts.render(prompt_name, **kw)}], _Merged,
+                                    temperature=0.5, max_tokens=180).question
+        except LLMError:
+            q = ""
+        self.generated += 1
+        return _clean_question(q)
+
+    def make_scenarios(self, qas: list[QA]) -> None:
+        """Edge case: the user describes their own situation; the agent must apply the rule to it."""
+        for qa in qas:
+            q = self._rewrite("evalgen_scenario", question=qa.question, answer=qa.answer)
+            sim = similarity(q, qa.question)
+            if (not q or sim < 0.08 or len(q.split()) > 70 or any(fact_in_text(f, q, 0.8) for f in qa.facts)
+                    or any(b in q.lower() for b in BANNED_PHRASES)):
+                self._reject("scenario rewrite unusable (unrelated / leaked / malformed)")
+                continue
+            if self._audit(q, qa.facts[0]) == "no":
+                self._reject("scenario rewrite changed what is asked (auditor)")
+                continue
+            self._case_from_qa(QA(q, qa.answer, qa.facts, qa.quote, qa.chunk), "scenario",
+                               provenance={"prompt": "evalgen_single + evalgen_scenario", "original_question": qa.question})
+
+    def make_false_premises(self, qas: list[QA]) -> None:
+        """Edge case: the user asserts a wrong value. The wrong value is produced IN CODE by perturbing the
+        verified fact; the expected fact is the true value, so an agent that plays along fails."""
+        for qa in qas:
+            fact = next((f for f in qa.facts if re.search(r"\d", f)), None)
+            if fact is None:
+                continue
+            wrong = re.sub(r"\d+(?:\.\d+)?", lambda m: _perturb(m.group(0), self.rng), fact, count=1)
+            q = self._rewrite("evalgen_false_premise", question=qa.question, wrong=wrong, right=fact)
+            wrong_nums, right_nums = numbers(wrong), numbers(fact)
+            if not q or not (wrong_nums & numbers(q)) or (right_nums - wrong_nums) & numbers(q) or len(q.split()) > 60:
+                self._reject("false-premise rewrite unusable (wrong value missing / true value leaked)")
+                continue
+            self._case_from_qa(QA(q, qa.answer, [fact], qa.quote, qa.chunk), "false_premise",
+                               provenance={"prompt": "evalgen_single + evalgen_false_premise",
+                                           "original_question": qa.question, "false_value": wrong,
+                                           "expected": "agent corrects the premise and states the documented value"})
+
     # ------------------------------------------------------------- multi-document
     def make_multi(self, n: int, candidates: list[QA]) -> None:
         pairs = []
@@ -382,27 +425,34 @@ class EvalGenerator:
         n_gap = min(4, 2 * len(self.req.ungroundable_topics[:3]))
         n_tool = 3 if self.tools else 0
         n_multi = 3 if len({d.doc_id for d in self.docs if d.kind == "text"}) > 1 else 0
-        n_amb = 3
-        n_oos = max(4, round(T * 0.16))
-        n_ans = max(10, T - n_gap - n_tool - n_multi - n_amb - n_oos)
-        self.log(f"  target mix: answerable {n_ans}, multi-doc {n_multi}, ambiguous {n_amb}, "
-                 f"out-of-scope {n_oos}, ungroundable {n_gap}, tool {n_tool}")
+        n_amb, n_scen, n_fp = 3, 3, 3
+        n_oos = max(4, round(T * 0.14))
+        n_ans = max(8, T - n_gap - n_tool - n_multi - n_amb - n_scen - n_fp - n_oos)
+        self.log(f"  target mix: answerable {n_ans}, multi-doc {n_multi}, ambiguous {n_amb}, scenario {n_scen}, "
+                 f"false-premise {n_fp}, out-of-scope {n_oos}, ungroundable {n_gap}, tool {n_tool}")
         chunks = self._candidate_chunks()
         prose = [c for c in chunks if "#row" not in c.chunk_id]
         rows = [c for c in chunks if "#row" in c.chunk_id]
         # the pool feeds answerable + ambiguous + multi-doc (each merge consumes two QAs)
         pool_chunks = prose + rows[: max(2, n_ans // 4)]
-        self.build_pool(n_ans + n_amb + 2 * n_multi, pool_chunks)
+        self.build_pool(n_ans + n_amb + n_scen + n_fp + 2, pool_chunks)
         self.log(f"  verified QA pool: {len(self.pool)}")
         ans, rest = self.pool[:n_ans], self.pool[n_ans:]
         for qa in ans:
             self._case_from_qa(qa, "answerable")
+        # edge cases are derived from pool QAs NOT used as plain answerable cases (no duplicate testing)
+        numeric = [q for q in rest if any(re.search(r"\d", f) for f in q.facts)]
+        fp = numeric[:n_fp + 1]
+        rest = [q for q in rest if q not in fp]
+        self.make_false_premises(fp)
         amb, rest = rest[:n_amb], rest[n_amb:]
         self.make_ambiguous(amb)
+        scen = rest[:n_scen + 1]
+        self.make_scenarios(scen)
+        rest = rest[n_scen + 1:]
         # merges prefer unused QAs, then may reuse answerable ones (the merged question is still a new test)
         self.make_multi(n_multi, rest + ans)
-        self.log(f"  answerable {sum(c.type == 'answerable' for c in self.cases)}, ambiguous "
-                 f"{sum(c.type == 'ambiguous' for c in self.cases)}, multi-doc {sum(c.type == 'multi_doc' for c in self.cases)}")
+        self.log("  " + ", ".join(f"{t} {n}" for t, n in Counter(c.type for c in self.cases).items()))
         self.gen_refusals(n_oos, n_gap)
         self.log(f"  refusals: {sum(c.expected_behavior == 'refuse' for c in self.cases)}")
         self.gen_tool_cases(n_tool)
@@ -421,7 +471,8 @@ class EvalGenerator:
             "by_type": dict(Counter(c.type for c in self.cases)),
             "by_split": dict(Counter(c.split for c in self.cases)),
             "auditor_model": self.auditor.model if self.auditor else None,
-            "prompts": ["evalgen_single", "evalgen_audit", "evalgen_ambiguous", "evalgen_multi", "evalgen_oos",
+            "prompts": ["evalgen_single", "evalgen_audit", "evalgen_ambiguous", "evalgen_scenario",
+                        "evalgen_false_premise", "evalgen_multi", "evalgen_oos",
                         "evalgen_ungroundable", "groundability_check (refusal verification)"],
         }
         return self.cases, meta
@@ -444,6 +495,14 @@ def _num(v) -> float | None:
         return float(str(v).replace(",", "").replace("$", "").strip())
     except (TypeError, ValueError):
         return None
+
+
+def _perturb(num: str, rng: random.Random) -> str:
+    x = float(num)
+    if x == int(x):
+        x = int(x)
+        return str(x * 2 if x <= 5 else x + rng.choice([3, 5, 6, 10]) if x < 100 else int(x * 1.5))
+    return f"{x * 1.4:.2f}"
 
 
 def _fmt(x: float) -> str:

@@ -52,6 +52,12 @@ def fake_structured(self, messages, model_cls, **kw):
         words = s.split()
         return model_cls(items=[{"question": f"Question {abs(hash(s)) % 9999} about {' '.join(words[:2])}?",
                                  "answer": s, "key_facts": [" ".join(words[-6:])], "evidence_quote": s}])
+    if name == "_Merged" and "WRONGLY believes" in prompt:
+        wrong = re.search(r'WRONGLY believes the value is "(.*?)"', prompt).group(1)
+        return model_cls(question=f"Since it is {wrong}, can I plan around that?")
+    if name == "_Merged" and "first-person situation" in prompt:
+        q = re.search(r'ORIGINAL QUESTION: "(.*?)"', prompt).group(1)
+        return model_cls(question="I joined last year and my manager asked me this: " + q.lower())
     if name == "_Merged":
         q1 = re.search(r'QUESTION 1: "(.*?)"', prompt).group(1)
         q2 = re.search(r'QUESTION 2: "(.*?)"', prompt).group(1)

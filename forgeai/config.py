@@ -54,6 +54,6 @@ class Settings:
     min_gain: float = field(default_factory=lambda: float(_env("FORGE_MIN_GAIN", "0.03")))
 
     # Eval-set shape
-    target_cases: int = field(default_factory=lambda: int(_env("FORGE_TARGET_CASES", "28")))
+    target_cases: int = field(default_factory=lambda: int(_env("FORGE_TARGET_CASES", "30")))
     holdout_fraction: float = 0.3
     tournament: bool = field(default_factory=lambda: _env("FORGE_TOURNAMENT", "1") == "1")
