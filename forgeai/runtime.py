@@ -5,6 +5,7 @@ Pipeline per question: retrieve -> (optional) plan + execute tool calls (<= max_
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 
@@ -130,6 +131,23 @@ class AgentRuntime:
                     calls.append({"tool": c["tool"], "args": c.get("args") or {}})
         return calls
 
+    @staticmethod
+    def _parse_citations(raw: list, labels: dict, n_tools: int) -> tuple[list[str], list[str]]:
+        """Small models cite in many formats ("S1", "[S1]", "S1 > 5.1", "S1, S3", "leave_policy.pdf").
+        Extract every label that points at something the model was actually shown; keep the rest as invalid."""
+        valid = set(labels) | {f"T{i + 1}" for i in range(n_tools)}
+        out, bad = [], []
+        for c in raw:
+            s = str(c)
+            found = [x for x in re.findall(r"\b([ST]\d{1,2})\b", s.upper()) if x in valid]
+            if not found:  # cited a document name instead of a label
+                found = [lab for lab, ch in labels.items() if ch.doc_id.lower() in s.lower()][:2]
+            if found:
+                out += [x for x in found if x not in out]
+            else:
+                bad.append(s)
+        return out, bad
+
     # ----------------------------------------------------------------- answer
     def answer(self, question: str, history: list[dict] | None = None) -> dict:
         t0 = time.time()
@@ -170,13 +188,7 @@ class AgentRuntime:
                                citations=[], confidence="low")
 
         # post-guards: keep only citations that point at something actually shown to the model
-        valid_labels = set(labels) | {f"T{i + 1}" for i in range(len(tool_results))}
-        cleaned = []
-        for c in reply.citations:
-            c2 = str(c).strip().strip("[]").upper()
-            if c2 in valid_labels and c2 not in cleaned:
-                cleaned.append(c2)
-        invalid_citations = [c for c in reply.citations if str(c).strip().strip("[]").upper() not in valid_labels]
+        cleaned, invalid_citations = self._parse_citations(reply.citations, labels, len(tool_results))
         if reply.status != "answered":
             cleaned = []  # a refusal cites nothing
         cited_sources = sorted({labels[c].doc_id for c in cleaned if c in labels} |

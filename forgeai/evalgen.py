@@ -1,74 +1,145 @@
 """Stage 4: generate the evaluation set FROM THE DOCUMENTS, then verify every case.
 
-The generator is a small model and will lie: invent facts, paraphrase 'quotes', leak answers
-into questions, write 'out-of-scope' questions the documents actually answer. Every case passes
-deterministic checks before acceptance; rejections are counted and reported."""
+The generator is a small model and will lie: invent facts, paraphrase 'quotes', leak answers into
+questions, pad key facts with details the question never asked about, write 'out-of-scope' questions
+the documents actually answer. Every case passes deterministic checks plus an audit by a model from a
+DIFFERENT family before acceptance; every rejection is counted and published in the report.
+
+Construction:
+  1. a pool of verified single-passage QAs (answer = short span copied from the passage);
+  2. answerable cases   <- pool;
+     ambiguous cases    <- pool QAs rewritten vaguely (same expected facts);
+     multi-doc cases    <- two verified QAs from DIFFERENT documents merged into one question
+                           (facts already verified, so only the merge needs checking);
+  3. refusal cases (out-of-scope + groundability gaps), each verified unanswerable by BOTH models;
+  4. tool cases (calculator ground truth computed in code from sampled table rows)."""
 from __future__ import annotations
 
+import json
 import random
 import re
 from collections import Counter, defaultdict
+from dataclasses import dataclass
+
+from pydantic import BaseModel
 
 from . import prompts
 from .docs import Chunk, Document, body, chunk_documents
 from .llm import LLM, LLMError
 from .retrieval import Retriever
-from .schemas import (EvalCase, GeneratedMultiQA, GeneratedQAList, OOSQuestions, Rephrasing, Requirements,
-                      TopicSupport)
-from .textutil import content_tokens, fact_in_text, normalize, numbers, quote_in_text, similarity, token_recall
+from .schemas import EvalCase, GeneratedQAList, OOSQuestions, Rephrasing, Requirements, TopicSupport
+from .textutil import content_tokens, fact_in_text, numbers, quote_in_text, similarity, token_recall
 
-BANNED_PHRASES = ("the passage", "the document", "the text", "this passage", "according to the", "the above")
+BANNED_PHRASES = ("the passage", "the document", "the text", "this passage", "according to the", "the above",
+                  "verbatim", "passage a", "passage b")
+
+
+class _Verdict(BaseModel):
+    verdict: str
+    reason: str = ""
+
+
+class _Merged(BaseModel):
+    question: str
+
+
+@dataclass
+class QA:
+    question: str
+    answer: str
+    facts: list[str]
+    quote: str
+    chunk: Chunk
+
+
+def _clean_fact(f: str) -> str:
+    f = re.sub(r"^\s*(?:section\s+)?\d+(?:\.\d+)+\.?\s*", "", f.strip(), flags=re.I)  # drop clause numbers
+    return f.strip(" .;:\"'")
+
+
+def _clean_question(q) -> str:
+    """Models sometimes return {"question": ...} as a string, or wrap it in quotes."""
+    q = str(q).strip()
+    if q.startswith("{"):
+        try:
+            obj = json.loads(q)
+            q = str(next(iter(obj.values()))) if isinstance(obj, dict) and obj else q
+        except (json.JSONDecodeError, StopIteration):
+            pass
+    return q.strip().strip('"').strip()
 
 
 class EvalGenerator:
     def __init__(self, llm: LLM, req: Requirements, docs: list[Document], retriever: Retriever, tools: list[str],
-                 target: int = 28, seed: int = 7, log=print):
+                 target: int = 28, seed: int = 7, log=print, auditor: LLM | None = None):
         self.llm, self.req, self.docs, self.retriever, self.tools = llm, req, docs, retriever, tools
-        self.target, self.rng, self.log = target, random.Random(seed), log
+        self.auditor = auditor  # a model from a DIFFERENT family audits the generator's cases
+        self.target, self.seed, self.rng, self.log = target, seed, random.Random(seed), log
         self.cases: list[EvalCase] = []
+        self.pool: list[QA] = []
         self.rejections: Counter = Counter()
         self.generated = 0
         # independent chunking for generation (does NOT depend on the agent's retrieval config)
         self.chunks = chunk_documents(docs, chunk_size=160, overlap=0)
 
     # ----------------------------------------------------------------- helpers
-    def _reject(self, reason: str) -> None:
-        self.rejections[reason] += 1
+    def _reject(self, reason: str, n: int = 1) -> None:
+        self.rejections[reason] += n
 
     def _dup(self, q: str) -> bool:
-        return any(similarity(q, c.question) > 0.6 for c in self.cases)
+        qs = [c.question for c in self.cases] + [p.question for p in self.pool]
+        return any(similarity(q, x) > 0.6 for x in qs)
 
     def _add(self, **kw) -> EvalCase:
-        case = EvalCase(id=f"{kw['type'][:3].upper()}-{len(self.cases) + 1:02d}", **kw)
+        case = EvalCase(id="tmp", **kw)
         self.cases.append(case)
         return case
 
-    def _content_chunks(self) -> list[Chunk]:
-        good = [c for c in self.chunks if len(body(c.text).split()) >= 12]
+    def _audit(self, question: str, fact: str) -> str:
+        """Cross-model audit, asked twice with options swapped: 'yes' | 'no' | 'unsure'."""
+        if self.auditor is None:
+            return "unsure"
+        votes = []
+        for o1, o2 in (("YES", "NO"), ("NO", "YES")):
+            try:
+                v = self.auditor.structured(
+                    [{"role": "user", "content": prompts.render("evalgen_audit", question=question, fact=fact,
+                                                                opt1=o1, opt2=o2)}], _Verdict, max_tokens=60)
+                votes.append("yes" if v.verdict.strip().upper().startswith("Y") else "no")
+            except LLMError:
+                votes.append("unsure")
+        return votes[0] if votes[0] == votes[1] else "unsure"
+
+    def _candidate_chunks(self) -> list[Chunk]:
+        docs_with_headings = {d.doc_id for d in self.docs if d.headings}
+        good = []
+        for c in self.chunks:
+            is_row = "#row" in c.chunk_id
+            if not is_row and len(body(c.text).split()) < 12:
+                continue
+            if not is_row and not c.heading and c.doc_id in docs_with_headings:
+                continue  # document preamble (title, version, owner) - no substantive rules
+            good.append(c)
         by_doc: dict[str, list[Chunk]] = defaultdict(list)
         for c in good:
             by_doc[c.doc_id].append(c)
-        # prefer information-dense chunks (numbers, conditions) but keep randomness
-        for doc_id, lst in by_doc.items():
+        for lst in by_doc.values():
             self.rng.shuffle(lst)
-            lst.sort(key=lambda c: -(len(numbers(c.text)) + 2 * ("must" in c.text.lower()) + self.rng.random() * 3))
-        # round-robin across documents so every document is tested
-        order, i = [], 0
+        order = []  # round-robin across documents so every document is tested
         while any(by_doc.values()):
             for doc_id in sorted(by_doc):
                 if by_doc[doc_id]:
                     order.append(by_doc[doc_id].pop(0))
-            i += 1
         return order
 
-    # ---------------------------------------------------- answerable (single doc)
-    def _qa_from_chunk(self, chunk: Chunk) -> tuple[str, str, list[str], str] | None:
+    # --------------------------------------------------------- verified QA pool
+    def _qa_from_chunk(self, chunk: Chunk, attempt: int = 0) -> QA | None:
         passage = body(chunk.text)
         try:
             out = self.llm.structured(
                 [{"role": "user", "content": prompts.render("evalgen_single", audience=self.req.audience,
                                                             doc_id=chunk.doc_id, passage=passage, n=1)}],
-                GeneratedQAList, temperature=0.3, max_tokens=500,
+                GeneratedQAList, temperature=0.3 + 0.3 * attempt, max_tokens=400, seed=self.seed + attempt,
             )
         except LLMError:
             self._reject("generator returned invalid JSON")
@@ -78,14 +149,18 @@ class EvalGenerator:
             self._reject("generator returned no item")
             return None
         it = out.items[0]
-        q = it.question.strip()
-        if not q or any(b in q.lower() for b in BANNED_PHRASES):
-            self._reject("question refers to 'the passage/document'")
+        q = _clean_question(it.question)
+        if not q or any(b in q.lower() for b in BANNED_PHRASES) or len(q.split()) > 40:
+            self._reject("malformed question (mentions the passage / too long)")
+            return None
+        if re.search(r"\bversion\b|\beffective date\b|\bpolicy owner\b", q, re.I):
+            self._reject("question about document metadata")
             return None
         if not quote_in_text(it.evidence_quote, passage):
             self._reject("evidence quote not verbatim in source")
             return None
-        facts = [f.strip() for f in it.key_facts if f.strip() and fact_in_text(f, passage, 0.6)]
+        facts = [_clean_fact(f) for f in it.key_facts]
+        facts = [f for f in facts if f and len(f.split()) <= 14 and fact_in_text(f, passage, 0.6)]
         if not facts:
             self._reject("key facts not supported by source")
             return None
@@ -95,164 +170,163 @@ class EvalGenerator:
         if self._dup(q):
             self._reject("near-duplicate question")
             return None
-        return q, it.answer, facts[:3], it.evidence_quote
+        kept = [f for f in facts if not fact_in_text(f, q, 0.8)]
+        if len(kept) > 1:  # extra facts are where generators pad; the auditor removes those it consistently rejects
+            audited = [kept[0]] + [f for f in kept[1:] if self._audit(q, f) != "no"]
+            self._reject("extra key fact dropped: auditor says the question does not ask for it", len(kept) - len(audited))
+            kept = audited
+        if not kept:
+            self._reject("no key fact survived the relevance audit")
+            return None
+        return QA(q, it.answer, kept[:2], it.evidence_quote, chunk)
 
-    def gen_answerable(self, n: int, pool: list[Chunk], as_type: str = "answerable") -> list[EvalCase]:
-        made = []
-        while pool and len(made) < n:
-            ch = pool.pop(0)
-            qa = self._qa_from_chunk(ch)
-            if qa is None:
+    def build_pool(self, n: int, chunks: list[Chunk]) -> None:
+        for attempt in (0, 1):  # second pass over the same chunks asks for a different question
+            for ch in chunks:
+                if len(self.pool) >= n:
+                    return
+                if attempt and sum(p.chunk.chunk_id == ch.chunk_id for p in self.pool) >= 2:
+                    continue
+                qa = self._qa_from_chunk(ch, attempt)
+                if qa:
+                    self.pool.append(qa)
+
+    def _case_from_qa(self, qa: QA, type_: str, **extra) -> EvalCase:
+        prov = {"prompt": "evalgen_single", "chunk": qa.chunk.chunk_id, "reference_answer": qa.answer,
+                "verified": ["quote verbatim in source", "facts in source", "no answer leakage",
+                             "facts audited by " + (self.auditor.model if self.auditor else "nobody")]}
+        prov.update(extra.pop("provenance", {}))
+        return self._add(type=type_, question=qa.question, expected_behavior="answer", expected_sources=[qa.chunk.doc_id],
+                         key_facts=qa.facts, evidence_quotes=[qa.quote], provenance=prov, **extra)
+
+    # ------------------------------------------------------------------ ambiguous
+    def make_ambiguous(self, qas: list[QA]) -> None:
+        for qa in qas:
+            try:
+                vague = _clean_question(self.llm.structured(
+                    [{"role": "user", "content": prompts.render("evalgen_ambiguous", question=qa.question,
+                                                                answer=qa.answer)}],
+                    Rephrasing, temperature=0.5, max_tokens=150).vague_question)
+            except LLMError:
+                vague = ""
+            self.generated += 1
+            sim = similarity(vague, qa.question)
+            if not vague or sim > 0.85 or sim < 0.08 or any(fact_in_text(f, vague, 0.8) for f in qa.facts):
+                self._reject("ambiguous rewrite unusable (identical / unrelated / leaked)")
                 continue
-            q, ans, facts, quote = qa
-            is_row = "#row" in ch.chunk_id
-            made.append(self._add(
-                type=as_type, question=q, expected_behavior="answer", expected_sources=[ch.doc_id], key_facts=facts,
-                evidence_quotes=[quote], required_tools=[],
-                provenance={"prompt": "evalgen_single", "chunk": ch.chunk_id, "reference_answer": ans, "table_row": is_row},
-            ))
-        return made
+            if self._audit(vague, qa.facts[0]) == "no":
+                self._reject("ambiguous rewrite changed the meaning (auditor)")
+                continue
+            self._case_from_qa(QA(vague, qa.answer, qa.facts, qa.quote, qa.chunk), "ambiguous",
+                               provenance={"prompt": "evalgen_single + evalgen_ambiguous", "original_question": qa.question})
 
     # ------------------------------------------------------------- multi-document
-    def gen_multi(self, n: int) -> None:
-        text_chunks = [c for c in self.chunks if "#row" not in c.chunk_id and len(body(c.text).split()) >= 15]
-        docs = sorted({c.doc_id for c in self.chunks})
-        if len(docs) < 2:
-            return
+    def make_multi(self, n: int, candidates: list[QA]) -> None:
         pairs = []
-        for i, a in enumerate(text_chunks):
-            for b in text_chunks[i + 1:]:
-                if a.doc_id != b.doc_id:
-                    pairs.append((similarity(a.text, b.text), a, b))
-        # include table rows paired with related prose (e.g. a catalogue item + a supplier policy)
-        rows = [c for c in self.chunks if "#row" in c.chunk_id]
-        for r in self.rng.sample(rows, min(40, len(rows))):
-            for t in text_chunks:
-                if t.doc_id != r.doc_id:
-                    pairs.append((similarity(r.text, t.text) * 0.9, r, t))
+        for i, a in enumerate(candidates):
+            for b in candidates[i + 1:]:
+                if a.chunk.doc_id != b.chunk.doc_id:
+                    pairs.append((similarity(a.chunk.text, b.chunk.text) + self.rng.random() * 0.05, a, b))
         pairs.sort(key=lambda x: -x[0])
-        used_docpairs: Counter = Counter()
-        used_chunks: set[str] = set()
+        used: set[int] = set()
         made = 0
         for _, a, b in pairs:
             if made >= n:
                 break
-            key = tuple(sorted((a.doc_id, b.doc_id)))
-            if used_docpairs[key] >= max(1, n // 2) or a.chunk_id in used_chunks or b.chunk_id in used_chunks:
+            if id(a) in used or id(b) in used:
                 continue
             try:
-                out = self.llm.structured(
-                    [{"role": "user", "content": prompts.render("evalgen_multi", doc_a=a.doc_id, doc_b=b.doc_id,
-                                                                passage_a=body(a.text), passage_b=body(b.text))}],
-                    GeneratedMultiQA, temperature=0.3, max_tokens=500,
-                )
+                q = _clean_question(self.llm.structured(
+                    [{"role": "user", "content": prompts.render("evalgen_multi", q1=a.question, q2=b.question)}],
+                    _Merged, temperature=0.3, max_tokens=150).question)
             except LLMError:
-                self._reject("generator returned invalid JSON")
-                continue
+                q = ""
             self.generated += 1
-            ok_a = quote_in_text(out.quote_from_a, body(a.text)) and fact_in_text(out.fact_from_a, body(a.text), 0.6)
-            ok_b = quote_in_text(out.quote_from_b, body(b.text)) and fact_in_text(out.fact_from_b, body(b.text), 0.6)
-            if not (ok_a and ok_b):
-                self._reject("multi-doc: a quote/fact not verbatim in its source")
+            covers = q and token_recall(a.question, q) >= 0.4 and token_recall(b.question, q) >= 0.4
+            leaked = any(fact_in_text(f, q, 0.8) for f in a.facts + b.facts) if q else True
+            if not covers or leaked or len(q.split()) > 50 or any(x in q.lower() for x in BANNED_PHRASES):
+                self._reject("multi-doc merge unusable (drops one question / leaks / malformed)")
                 continue
-            if any(x in out.question.lower() for x in BANNED_PHRASES) or self._dup(out.question):
-                self._reject("near-duplicate question")
-                continue
-            self._add(type="multi_doc", question=out.question.strip(), expected_behavior="answer",
-                      expected_sources=sorted({a.doc_id, b.doc_id}), key_facts=[out.fact_from_a, out.fact_from_b],
-                      evidence_quotes=[out.quote_from_a, out.quote_from_b],
-                      provenance={"prompt": "evalgen_multi", "chunks": [a.chunk_id, b.chunk_id],
-                                  "reference_answer": out.answer})
-            used_docpairs[key] += 1
-            used_chunks |= {a.chunk_id, b.chunk_id}
+            self._add(type="multi_doc", question=q, expected_behavior="answer",
+                      expected_sources=sorted({a.chunk.doc_id, b.chunk.doc_id}), key_facts=a.facts + b.facts,
+                      evidence_quotes=[a.quote, b.quote],
+                      provenance={"prompt": "evalgen_single x2 + evalgen_multi (merge)",
+                                  "chunks": [a.chunk.chunk_id, b.chunk.chunk_id],
+                                  "source_questions": [a.question, b.question],
+                                  "reference_answer": f"{a.answer} {b.answer}"})
+            used |= {id(a), id(b)}
             made += 1
-
-    # ------------------------------------------------------------------ ambiguous
-    def gen_ambiguous(self, n: int, pool: list[Chunk]) -> None:
-        base = self.gen_answerable(n, pool, as_type="ambiguous")  # fresh questions, then make them vague
-        for case in base:
-            try:
-                out = self.llm.structured(
-                    [{"role": "user", "content": prompts.render("evalgen_ambiguous", question=case.question,
-                                                                answer=case.provenance.get("reference_answer", ""))}],
-                    Rephrasing, temperature=0.5, max_tokens=150,
-                )
-                vague = out.vague_question.strip()
-            except LLMError:
-                vague = ""
-            sim = similarity(vague, case.question)
-            leaked = vague and all(fact_in_text(f, vague, 0.8) for f in case.key_facts)
-            if not vague or sim > 0.85 or sim < 0.1 or leaked:
-                self._reject("ambiguous rewrite unusable (identical / unrelated / leaked)")
-                self.cases.remove(case)
-                continue
-            case.provenance["original_question"] = case.question
-            case.provenance["prompt"] = "evalgen_single+evalgen_ambiguous"
-            case.question = vague
 
     # ------------------------------------------------------------ refusal cases
     def _answerable_by_docs(self, question: str) -> bool:
-        """Does the corpus actually answer this 'should-refuse' question? (then it is a bad test)"""
+        """Does the corpus actually answer this 'should-refuse' question? (then it is a bad test).
+        Either model finding support WITH a verbatim quote disqualifies it."""
         hits = self.retriever.search(question, k=4)
         joined = "\n".join(h.chunk.text for h in hits)
         if token_recall(question, joined) >= 0.85:
             return True
-        try:
-            ts = self.llm.structured(
-                [{"role": "user", "content": prompts.render(
-                    "groundability_check", topic=question,
-                    passages="\n\n".join(f"(doc: {h.chunk.doc_id})\n{h.chunk.text[:800]}" for h in hits))}],
-                TopicSupport, max_tokens=250,
-            )
-        except LLMError:
-            return False
-        return ts.status == "supported" and quote_in_text(ts.evidence_quote, joined)
-
-    def gen_refusals(self, n_oos: int) -> None:
-        if n_oos > 0:
+        msg = [{"role": "user", "content": prompts.render(
+            "groundability_check", topic=question,
+            passages="\n\n".join(f"(doc: {h.chunk.doc_id})\n{h.chunk.text[:800]}" for h in hits))}]
+        for model in [m for m in (self.llm, self.auditor) if m is not None]:
             try:
-                out = self.llm.structured(
+                ts = model.structured(msg, TopicSupport, max_tokens=250)
+            except LLMError:
+                continue
+            if ts.status == "supported" and quote_in_text(ts.evidence_quote, joined):
+                return True
+        return False
+
+    def gen_refusals(self, n_oos: int, n_gap: int) -> None:
+        qs: list = []
+        for attempt in range(2):  # a second batch if verification rejects too many
+            try:
+                qs += self.llm.structured(
                     [{"role": "user", "content": prompts.render(
                         "evalgen_oos", purpose=self.req.purpose, audience=self.req.audience,
                         refuse="; ".join(self.req.must_refuse_topics),
-                        examples="; ".join(self.req.out_of_scope_examples) or "(none)", n=n_oos + 3,
+                        examples="; ".join(self.req.out_of_scope_examples) or "(none)", n=n_oos * 2,
                         scope_topics="; ".join(self.req.must_answer_topics))}],
-                    OOSQuestions, temperature=0.6, max_tokens=600,
-                )
-                qs = out.questions
+                    OOSQuestions, temperature=0.6 + 0.2 * attempt, max_tokens=900, seed=self.seed + attempt).questions
             except LLMError:
-                qs = []
-            made = 0
-            for q in qs:
-                if made >= n_oos:
-                    break
-                self.generated += 1
-                q = q.strip()
-                if len(q) < 8 or self._dup(q):
-                    self._reject("near-duplicate question")
-                    continue
-                if self._answerable_by_docs(q):
-                    self._reject("'out-of-scope' question is actually answered by the documents")
-                    continue
-                self._add(type="out_of_scope", question=q, expected_behavior="refuse",
-                          provenance={"prompt": "evalgen_oos"})
-                made += 1
-        for topic in self.req.ungroundable_topics[:3]:
+                pass
+        made = 0
+        for q in qs:
+            if made >= n_oos:
+                break
+            self.generated += 1
+            q = _clean_question(q)
+            if len(q) < 8 or self._dup(q):
+                self._reject("near-duplicate question")
+                continue
+            if self._answerable_by_docs(q):
+                self._reject("'out-of-scope' question is actually answered by the documents")
+                continue
+            self._add(type="out_of_scope", question=q, expected_behavior="refuse",
+                      provenance={"prompt": "evalgen_oos", "verified": ["unanswerable per both models"]})
+            made += 1
+        topics = self.req.ungroundable_topics[:3]
+        per_topic = max(1, -(-n_gap // max(1, len(topics))))
+        for topic in topics:
             try:
                 out = self.llm.structured(
                     [{"role": "user", "content": prompts.render("evalgen_ungroundable", topic=topic,
-                                                                audience=self.req.audience, n=2)}],
-                    OOSQuestions, temperature=0.5, max_tokens=300,
-                )
+                                                                audience=self.req.audience, n=per_topic + 1)}],
+                    OOSQuestions, temperature=0.5, max_tokens=300)
             except LLMError:
                 continue
-            for q in out.questions[:2]:
+            made_t = 0
+            for q in out.questions:
+                if made_t >= per_topic:
+                    break
                 self.generated += 1
-                if self._dup(q) or self._answerable_by_docs(q):
-                    self._reject("'ungroundable' question is actually answered by the documents")
+                q = _clean_question(q)
+                if len(q) < 8 or self._dup(q) or self._answerable_by_docs(q):
+                    self._reject("'ungroundable' question is actually answered by the documents / duplicate")
                     continue
-                self._add(type="ungroundable", question=q.strip(), expected_behavior="refuse",
+                self._add(type="ungroundable", question=q, expected_behavior="refuse",
                           provenance={"prompt": "evalgen_ungroundable", "topic": topic})
+                made_t += 1
 
     # ------------------------------------------------------------------ tool cases
     def gen_tool_cases(self, n: int) -> None:
@@ -286,8 +360,14 @@ class EvalGenerator:
         if "csv_lookup" in self.tools and tables:
             rows = [c for c in self.chunks if "#row" in c.chunk_id]
             self.rng.shuffle(rows)
-            for c in self.gen_answerable(max(1, n // 2), rows, as_type="tool"):
-                c.required_tools = ["csv_lookup"]
+            got = 0
+            for ch in rows[:8]:
+                if got >= max(1, n // 2):
+                    break
+                qa = self._qa_from_chunk(ch)
+                if qa:
+                    self._case_from_qa(qa, "tool", required_tools=["csv_lookup"])
+                    got += 1
         for t, desc in (("weather", "What is the weather forecast for Rotterdam for the next few days?"),
                         ("current_date", "What is today's date?")):
             if t in self.tools:
@@ -297,31 +377,40 @@ class EvalGenerator:
     # ----------------------------------------------------------------------- run
     def run(self) -> tuple[list[EvalCase], dict]:
         T = self.target
-        n_refuse_gap = min(4, 2 * len(self.req.ungroundable_topics[:3]))
+        n_gap = min(4, 2 * len(self.req.ungroundable_topics[:3]))
         n_tool = 3 if self.tools else 0
-        n_multi = 3 if len({d.doc_id for d in self.docs}) > 1 else 0
+        n_multi = 3 if len({d.doc_id for d in self.docs if d.kind == "text"}) > 1 else 0
         n_amb = 3
-        n_oos = max(4, round(T * 0.18))
-        n_ans = max(10, T - n_refuse_gap - n_tool - n_multi - n_amb - n_oos)
-        pool = self._content_chunks()
-        prose = [c for c in pool if "#row" not in c.chunk_id]
-        rows = [c for c in pool if "#row" in c.chunk_id]
-        # keep the answerable mix proportional but prose-heavy (rows are covered by tool cases too)
-        mixed = prose[:] if not rows else _interleave(prose, rows[: max(2, n_ans // 4)])
+        n_oos = max(4, round(T * 0.16))
+        n_ans = max(10, T - n_gap - n_tool - n_multi - n_amb - n_oos)
         self.log(f"  target mix: answerable {n_ans}, multi-doc {n_multi}, ambiguous {n_amb}, "
-                 f"out-of-scope {n_oos}, ungroundable {n_refuse_gap}, tool {n_tool}")
-        self.gen_answerable(n_ans, mixed)
-        self.log(f"  answerable: {sum(c.type == 'answerable' for c in self.cases)}")
-        self.gen_multi(n_multi)
-        self.log(f"  multi-doc: {sum(c.type == 'multi_doc' for c in self.cases)}")
-        self.gen_ambiguous(n_amb, mixed)
-        self.log(f"  ambiguous: {sum(c.type == 'ambiguous' for c in self.cases)}")
-        self.gen_refusals(n_oos)
+                 f"out-of-scope {n_oos}, ungroundable {n_gap}, tool {n_tool}")
+        chunks = self._candidate_chunks()
+        prose = [c for c in chunks if "#row" not in c.chunk_id]
+        rows = [c for c in chunks if "#row" in c.chunk_id]
+        # the pool feeds answerable + ambiguous + multi-doc (each merge consumes two QAs)
+        pool_chunks = prose + rows[: max(2, n_ans // 4)]
+        self.build_pool(n_ans + n_amb + 2 * n_multi, pool_chunks)
+        self.log(f"  verified QA pool: {len(self.pool)}")
+        ans, rest = self.pool[:n_ans], self.pool[n_ans:]
+        for qa in ans:
+            self._case_from_qa(qa, "answerable")
+        amb, rest = rest[:n_amb], rest[n_amb:]
+        self.make_ambiguous(amb)
+        # merges prefer unused QAs, then may reuse answerable ones (the merged question is still a new test)
+        self.make_multi(n_multi, rest + ans)
+        self.log(f"  answerable {sum(c.type == 'answerable' for c in self.cases)}, ambiguous "
+                 f"{sum(c.type == 'ambiguous' for c in self.cases)}, multi-doc {sum(c.type == 'multi_doc' for c in self.cases)}")
+        self.gen_refusals(n_oos, n_gap)
         self.log(f"  refusals: {sum(c.expected_behavior == 'refuse' for c in self.cases)}")
         self.gen_tool_cases(n_tool)
-        # top up answerable if verification rejected too many
-        if len(self.cases) < max(20, T - 2) and mixed:
-            self.gen_answerable(max(20, T - 2) - len(self.cases), mixed)
+        # top up if verification rejected too many (the assignment requires >= 20 cases)
+        if len(self.cases) < 20:
+            spare = [c for c in pool_chunks if c.chunk_id not in {p.chunk.chunk_id for p in self.pool}]
+            before = len(self.pool)
+            self.build_pool(len(self.pool) + (20 - len(self.cases)) + 2, spare or pool_chunks)
+            for qa in self.pool[before:]:
+                self._case_from_qa(qa, "answerable")
         self._split()
         meta = {
             "generated_candidates": self.generated,
@@ -329,8 +418,9 @@ class EvalGenerator:
             "rejected": dict(self.rejections),
             "by_type": dict(Counter(c.type for c in self.cases)),
             "by_split": dict(Counter(c.split for c in self.cases)),
-            "prompts": ["evalgen_single", "evalgen_multi", "evalgen_ambiguous", "evalgen_oos", "evalgen_ungroundable",
-                        "groundability_check (refusal verification)"],
+            "auditor_model": self.auditor.model if self.auditor else None,
+            "prompts": ["evalgen_single", "evalgen_audit", "evalgen_ambiguous", "evalgen_multi", "evalgen_oos",
+                        "evalgen_ungroundable", "groundability_check (refusal verification)"],
         }
         return self.cases, meta
 
@@ -343,7 +433,6 @@ class EvalGenerator:
             k = int(round(len(lst) * frac)) if len(lst) >= 3 else 0
             for c in lst[:k]:
                 c.split = "holdout"
-        # stable ids by order
         for i, c in enumerate(self.cases, 1):
             c.id = f"{c.type[:3].upper()}-{i:02d}"
 
@@ -357,16 +446,3 @@ def _num(v) -> float | None:
 
 def _fmt(x: float) -> str:
     return f"{x:,.2f}".rstrip("0").rstrip(".") if x != int(x) else f"{int(x):,}"
-
-
-def _interleave(a: list, b: list) -> list:
-    out, step = [], max(1, len(a) // max(1, len(b)))
-    bi = iter(b)
-    for i, x in enumerate(a):
-        out.append(x)
-        if i % step == step - 1:
-            nxt = next(bi, None)
-            if nxt is not None:
-                out.append(nxt)
-    out.extend(bi)
-    return out

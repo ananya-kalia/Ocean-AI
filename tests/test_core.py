@@ -121,3 +121,14 @@ def test_scorecard_and_wilson():
     assert sc["pass_rate"] == 0.5 and sc["dev_pass_rate"] == 1.0 and sc["holdout_pass_rate"] == 0.0
     assert sc["missed_refusals"] == 1
     assert wilson(0.78, 28).endswith("%")
+
+
+def test_citation_parser_accepts_small_model_formats():
+    from forgeai.docs import Chunk
+    from forgeai.runtime import AgentRuntime
+
+    labels = {"S1": Chunk("a.pdf#c1", "a.pdf", "x"), "S2": Chunk("b.pdf#c3", "b.pdf", "y")}
+    ok, bad = AgentRuntime._parse_citations(["S1 > 5.1", "[S2]", "b.pdf > 3.1", "S9", "nonsense"], labels, 0)
+    assert ok == ["S1", "S2"] and bad == ["S9", "nonsense"]
+    ok, _ = AgentRuntime._parse_citations(["S1, T1"], labels, 1)
+    assert ok == ["S1", "T1"]

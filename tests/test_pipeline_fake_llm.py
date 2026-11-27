@@ -52,11 +52,10 @@ def fake_structured(self, messages, model_cls, **kw):
         words = s.split()
         return model_cls(items=[{"question": f"Question {abs(hash(s)) % 9999} about {' '.join(words[:2])}?",
                                  "answer": s, "key_facts": [" ".join(words[-6:])], "evidence_quote": s}])
-    if name == "GeneratedMultiQA":
-        parts = re.findall(r'"""(.*?)"""', prompt, re.S)
-        a, b = _first_sentence(parts[0]), _first_sentence(parts[1])
-        return model_cls(question=f"Combine {abs(hash(a + b)) % 999}?", answer=a + " " + b, fact_from_a=" ".join(a.split()[-5:]),
-                         quote_from_a=a, fact_from_b=" ".join(b.split()[-5:]), quote_from_b=b)
+    if name == "_Merged":
+        q1 = re.search(r'QUESTION 1: "(.*?)"', prompt).group(1)
+        q2 = re.search(r'QUESTION 2: "(.*?)"', prompt).group(1)
+        return model_cls(question=q1.rstrip("?") + ", and also " + q2)
     if name == "Rephrasing":
         q = re.search(r'ORIGINAL: "(.*?)"', prompt).group(1)
         return model_cls(vague_question="hey so " + q.lower() + " thing??")

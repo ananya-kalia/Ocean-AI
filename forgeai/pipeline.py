@@ -167,7 +167,7 @@ class Factory:
             log("STAGE 4  eval-set generation (from the documents)")
             tool_names = [t.name for t in cands[0].tools]
             gen = EvalGenerator(self.llm, req, docs, intake_retriever, tool_names, target=self.s.target_cases,
-                                seed=self.s.seed, log=log)
+                                seed=self.s.seed, log=log, auditor=self.judge_llm)
             cases, meta = gen.run()
             dump(self.out / "evalset.json", {"meta": meta, "cases": [c.model_dump() for c in cases]})
             log(f"  eval set: {meta['accepted']} cases accepted / {meta['generated_candidates']} generated; "
