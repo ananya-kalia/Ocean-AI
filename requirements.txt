@@ -1,0 +1,7 @@
+requests>=2.31
+pydantic>=2.7
+numpy>=1.26
+pypdf>=4.0
+fpdf2>=2.7
+streamlit>=1.35
+pytest>=8.0

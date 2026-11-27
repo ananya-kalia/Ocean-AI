@@ -1,0 +1,49 @@
+part_no,description,category,compatible_engine,supplier,unit_price_usd,stock_qty,lead_time_days,min_order_qty,class_critical
+PMP-4113,Fuel injector nozzle,Fuel system,MAN B&W 6S50MC-C,Poseidon Marine Parts,1534.85,8,42,1,yes
+PMP-4120,Fuel injector complete assembly,Fuel system,MAN B&W 6S50MC-C,Poseidon Marine Parts,5887.18,35,42,1,yes
+PMP-4127,Fuel pump plunger and barrel,Fuel system,MAN B&W 6S50MC-C,Poseidon Marine Parts,3646.73,1,21,1,yes
+AES-7203,Fuel injector nozzle,Fuel system,Wartsila 6L32,Aegean Engine Supply,986.07,40,3,1,yes
+AES-7216,Fuel injection pump element,Fuel system,Wartsila 6L32,Aegean Engine Supply,2954.49,20,10,1,yes
+AES-7219,Fuel injector nozzle,Fuel system,Yanmar 6EY18,Aegean Engine Supply,431.76,0,3,1,no
+PMP-4130,Cylinder liner O-ring kit,Cylinder unit,MAN B&W 6S50MC-C,Poseidon Marine Parts,304.14,40,5,1,yes
+PMP-4133,Cylinder liner,Cylinder unit,MAN B&W 6S50MC-C,Poseidon Marine Parts,19323.20,8,28,1,yes
+PMP-4140,Piston ring set,Cylinder unit,MAN B&W 6S50MC-C,Poseidon Marine Parts,2106.43,8,21,1,yes
+PMP-4143,Piston crown,Cylinder unit,MAN B&W 6S50MC-C,Poseidon Marine Parts,14569.09,35,42,1,yes
+AES-7230,Cylinder head gasket,Cylinder unit,Wartsila 6L32,Aegean Engine Supply,182.24,0,14,6,no
+AES-7241,Piston ring set,Cylinder unit,Wartsila 6L32,Aegean Engine Supply,1405.73,0,21,1,yes
+AES-7244,Cylinder liner O-ring kit,Cylinder unit,Wartsila 6L32,Aegean Engine Supply,242.42,24,3,2,yes
+AES-7255,Piston ring set,Cylinder unit,Yanmar 6EY18,Aegean Engine Supply,608.74,60,3,1,no
+PMP-4146,Exhaust valve spindle,Exhaust system,MAN B&W 6S50MC-C,Poseidon Marine Parts,5343.30,8,5,1,yes
+PMP-4159,Exhaust valve seat,Exhaust system,MAN B&W 6S50MC-C,Poseidon Marine Parts,3122.89,6,35,1,yes
+AES-7258,Exhaust valve complete (exchange),Exhaust system,Wartsila 6L32,Aegean Engine Supply,4345.57,35,14,1,yes
+AES-7269,Inlet valve,Exhaust system,Wartsila 6L32,Aegean Engine Supply,671.99,10,7,1,no
+PMP-4162,Turbocharger bearing set,Turbocharger,ABB TPL 73,Poseidon Marine Parts,8379.17,1,7,1,yes
+PMP-4169,Turbocharger nozzle ring,Turbocharger,ABB TPL 73,Poseidon Marine Parts,9711.35,0,5,1,yes
+PMP-4182,Turbocharger air filter silencer element,Turbocharger,ABB TPL 73,Poseidon Marine Parts,586.61,60,5,1,no
+AES-7276,Turbocharger bearing set,Turbocharger,MAN NR24/S,Aegean Engine Supply,3073.92,1,14,1,yes
+PMP-4195,Main bearing shell (lower),Bearings,MAN B&W 6S50MC-C,Poseidon Marine Parts,4910.37,6,7,1,yes
+PMP-4208,Crosshead bearing shell,Bearings,MAN B&W 6S50MC-C,Poseidon Marine Parts,5607.72,3,5,1,yes
+AES-7287,Connecting rod bearing shell pair,Bearings,Wartsila 6L32,Aegean Engine Supply,1241.61,2,5,1,yes
+AES-7294,Main bearing shell pair,Bearings,Yanmar 6EY18,Aegean Engine Supply,471.88,60,14,1,no
+PMP-4211,Lube oil filter element,Filters,MAN B&W 6S50MC-C,Poseidon Marine Parts,88.04,5,5,10,no
+PMP-4222,Fuel oil filter element,Filters,MAN B&W 6S50MC-C,Poseidon Marine Parts,110.58,10,14,6,no
+AES-7307,Lube oil filter element,Filters,Wartsila 6L32,Aegean Engine Supply,72.68,5,3,4,no
+AES-7310,Fuel oil filter element,Filters,Wartsila 6L32,Aegean Engine Supply,89.43,40,7,10,no
+AES-7317,Lube oil filter cartridge,Filters,Yanmar 6EY18,Aegean Engine Supply,45.09,40,10,4,no
+PMP-4235,Jacket water pump mechanical seal,Cooling,MAN B&W 6S50MC-C,Poseidon Marine Parts,825.85,10,5,1,no
+PMP-4242,Jacket water cooler plate gasket set,Cooling,Alfa Laval M10,Poseidon Marine Parts,1303.05,2,14,1,no
+AES-7324,Sea water pump impeller,Cooling,Wartsila 6L32,Aegean Engine Supply,664.52,5,14,1,no
+AES-7337,Thermostatic valve element,Cooling,Wartsila 6L32,Aegean Engine Supply,435.07,0,14,1,no
+PMP-4255,Starting air valve,Starting air,MAN B&W 6S50MC-C,Poseidon Marine Parts,2179.82,0,7,1,yes
+PMP-4266,Starting air distributor overhaul kit,Starting air,MAN B&W 6S50MC-C,Poseidon Marine Parts,1609.68,3,35,1,yes
+AES-7350,Air compressor valve kit,Starting air,Sperre HV2/200,Aegean Engine Supply,546.93,24,14,1,no
+PMP-4277,Governor actuator,Control,Woodward UG-40,Poseidon Marine Parts,8928.59,1,7,1,yes
+PMP-4284,Speed pickup sensor,Control,Woodward UG-40,Poseidon Marine Parts,259.14,40,14,2,no
+AES-7361,Exhaust gas temperature sensor,Control,Wartsila 6L32,Aegean Engine Supply,200.34,60,5,2,no
+PMP-4287,Purifier bowl seal ring kit,Separators,Alfa Laval S-series,Poseidon Marine Parts,298.55,5,10,1,no
+PMP-4290,Purifier gravity disc set,Separators,Alfa Laval S-series,Poseidon Marine Parts,417.36,10,7,1,no
+PMP-4297,Steering gear hydraulic pump seal kit,Steering,Rolls-Royce SR642,Poseidon Marine Parts,1074.96,8,10,1,yes
+AES-7372,Emergency generator starter motor,Emergency generator,Cummins 6CTA8.3,Aegean Engine Supply,1937.46,20,10,1,yes
+AES-7375,Emergency generator fuel filter,Emergency generator,Cummins 6CTA8.3,Aegean Engine Supply,38.44,10,10,6,no
+AES-7378,Fire pump mechanical seal,Fire-fighting,Azcue CA-50,Aegean Engine Supply,637.15,24,3,1,yes
+PMP-4300,Oily water separator coalescer element,Pollution prevention,RWO SKIT/S 2.5,Poseidon Marine Parts,808.77,5,7,1,no
