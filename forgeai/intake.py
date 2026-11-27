@@ -152,6 +152,21 @@ def groundability_guard(llm: LLM, req: Requirements, docs: list[Document], retri
                                             note="capability requested but no available tool or document provides it"))
                 log(f"  - capability {need!r}: unsupported (no tool/document provides it)")
 
+    # A topic that is really a request for an unavailable capability (e.g. "status of MY pending leave requests")
+    # can look "supported" because the documents describe the related *process*. The capability gap wins.
+    gaps = [r for r in results if r.note.startswith("capability requested")]
+    for r in results:
+        if r.status == "unsupported" or r in gaps:
+            continue
+        rt = set(content_tokens(r.topic))
+        for g in gaps:
+            if rt and len(rt & set(content_tokens(g.topic))) / len(rt) >= 0.6:
+                r.status = "unsupported"
+                r.note = (f"overridden: the documents describe the policy/process, but answering this needs a capability "
+                          f"no tool or document provides ({g.topic!r}). " + r.note).strip()
+                log(f"  - {r.topic!r}: overridden to unsupported (capability gap)")
+                break
+
     req.groundability = results
     req.ungroundable_topics = [r.topic for r in results if r.status == "unsupported"]
     req.groundability_flagged = bool(req.ungroundable_topics)
