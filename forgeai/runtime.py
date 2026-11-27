@@ -151,6 +151,7 @@ class AgentRuntime:
     # ----------------------------------------------------------------- answer
     def answer(self, question: str, history: list[dict] | None = None) -> dict:
         t0 = time.time()
+        hits0 = self.llm.cache_hits
         hits = self.retriever.search(question)
         labels = {f"S{i + 1}": h.chunk for i, h in enumerate(hits)}
         context = "\n\n".join(f"[{lab}] {ch.text}" for lab, ch in labels.items())
@@ -207,4 +208,5 @@ class AgentRuntime:
             "context": context,
             "tool_calls": tool_results,
             "latency_s": round(time.time() - t0, 2),
+            "from_cache": self.llm.cache_hits > hits0,  # latency of a cache replay is not real inference time
         }

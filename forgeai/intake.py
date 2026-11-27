@@ -106,11 +106,14 @@ def draft_requirements(llm: LLM, brief: str, docs: list[Document], transcript: l
 
 
 # ------------------------------------------------------------------- groundability
-def groundability_guard(llm: LLM, req: Requirements, docs: list[Document], retriever: Retriever, log=print) -> Requirements:
+def groundability_guard(llm: LLM, req: Requirements, docs: list[Document], retriever: Retriever, log=print,
+                        auditor: LLM | None = None) -> Requirements:
     """Every must-answer topic must be backed by the documents. Evidence quotes are verified
     verbatim against the retrieved passages - a model claiming 'supported' without a real quote
-    is downgraded. Unsupported topics are flagged and turned into refusal topics, so the generated
-    agent cannot hallucinate the gap away."""
+    is downgraded. A second model family (auditor) checks every topic independently; if it finds no
+    support while the first model does, the topic is flagged (conservative: refusing is safer than
+    hallucinating - a real quote about a *different* subject is not support). Unsupported topics are
+    turned into refusal topics, so the generated agent cannot hallucinate the gap away."""
     results: list[TopicSupport] = []
     for topic in req.must_answer_topics:
         hits = retriever.search(topic, k=5)
@@ -133,6 +136,22 @@ def groundability_guard(llm: LLM, req: Requirements, docs: list[Document], retri
         if ts.status != "unsupported" and not ts.verified_quote and overlap == 0:
             ts.status = "unsupported"
             ts.note = (ts.note + " | no lexical overlap and no verifiable quote").strip(" |")
+        # topics answered by computing/looking up (e.g. "total order cost") are backed by a tool, not a sentence
+        tool_backed = [s.name for s in registry(docs).values()
+                       if signal_hits(s, topic) and (s.fn is not None or not s.requires_table)]
+        if tool_backed:
+            ts.note = (ts.note + f" | answerable with tool(s): {', '.join(tool_backed)}").strip(" |")
+        if ts.status != "unsupported" and auditor is not None and not tool_backed:
+            try:
+                second = auditor.structured(
+                    [{"role": "user", "content": prompts.render("groundability_check", topic=topic, passages=passages)}],
+                    TopicSupport, max_tokens=300)
+                if second.status == "unsupported":
+                    ts.status = "unsupported"
+                    ts.note = (f"models disagree: {auditor.model} finds no support (conservative -> unsupported). "
+                               + ts.note).strip()
+            except LLMError:
+                pass
         ts.evidence_docs = [d for d in ts.evidence_docs if any(d == x.doc_id for x in docs)]
         results.append(ts)
         log(f"  - {topic!r}: {ts.status}" + (" (quote verified)" if ts.verified_quote else ""))

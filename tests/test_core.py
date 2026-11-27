@@ -132,3 +132,10 @@ def test_citation_parser_accepts_small_model_formats():
     assert ok == ["S1", "S2"] and bad == ["S9", "nonsense"]
     ok, _ = AgentRuntime._parse_citations(["S1, T1"], labels, 1)
     assert ok == ["S1", "T1"]
+
+
+def test_numeric_fact_matches_by_value_not_string():
+    # regression: a correct calculator answer "$9,910.20" was failed against the fact "9,910.2"
+    assert fact_in_text("9,910.2", "The total would be $9,910.20 at the listed unit price.")
+    assert fact_in_text("USD 30 per month", "You receive USD 30.00 per month.")
+    assert not fact_in_text("9,910.2", "The total would be $9,910.30.")

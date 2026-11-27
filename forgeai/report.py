@@ -54,8 +54,11 @@ def write_report(out: Path, req, defn, cases, meta, tool_audit, tournament, hist
         A(f"**Overfitting check:** dev {dg * 100:+.0f} pts, holdout {hg * 100:+.0f} pts -> {verdict}.\n")
     A(f"Other metrics (final): answer accuracy {pct(sc['answer_accuracy'])}, refusal accuracy {pct(sc['refusal_accuracy'])}, "
       f"grounded replies {pct(sc['grounded_rate'])}, correct source cited {pct(sc['citation_source_accuracy'])}, "
-      f"wrong refusals {sc['wrong_refusals']}, missed refusals {sc['missed_refusals']}, "
-      f"mean latency {sc['avg_latency_s']}s/question on CPU.\n")
+      f"wrong refusals {sc['wrong_refusals']}, missed refusals {sc['missed_refusals']}, " +
+      (f"mean latency {sc['avg_latency_s']}s/question on CPU (over {sc.get('fresh_answers')} freshly computed answers).\n"
+       if sc.get("avg_latency_s") is not None else
+       "latency n/a: every final answer was replayed from the LLM cache of an identical earlier run, so timing it "
+       "would be meaningless (see section 10).\n"))
     A(f"**How far to trust this number:** {len(cases)} auto-generated cases is a small sample - the confidence interval "
       f"above is the honest error bar. The judge's own measured accuracy on canaries is "
       f"{pct(canary.get('llm_judge_accuracy'))} (section 8); most verdicts are deterministic and do not depend on it.\n")
@@ -103,10 +106,11 @@ def write_report(out: Path, req, defn, cases, meta, tool_audit, tournament, hist
         A("## 5. Prompt tournament\n")
         A("Three candidate system prompts (different styles, same requirements, tools and retrieval) were scored "
           "on the dev split; the winner went on to optimisation.\n")
-        A("| style | dev pass | answer acc. | refusal acc. | hallucinating replies | latency | |\n|---|---|---|---|---|---|---|")
+        A("| style | dev pass | answer acc. | refusal acc. | hallucinating replies | latency (fresh answers) | |\n|---|---|---|---|---|---|---|")
         for t in tournament:
+            lat = f"{t['avg_latency_s']}s" if t["avg_latency_s"] is not None else "cached"
             A(f"| {t['style']} | {t['passed']}/{t['n']} | {pct(t['answer_accuracy'])} | {pct(t['refusal_accuracy'])} | "
-              f"{t['hallucinations']} | {t['avg_latency_s']}s | {'**winner**' if t['winner'] else ''} |")
+              f"{t['hallucinations']} | {lat} | {'**winner**' if t['winner'] else ''} |")
         A("")
 
     A("## 6. Iteration scorecard (critic -> optimiser loop)\n")
@@ -178,10 +182,14 @@ def write_report(out: Path, req, defn, cases, meta, tool_audit, tournament, hist
     A("- Everything runs on a 3B model on CPU. Latency figures are for that setup.\n")
 
     A("## 10. Budget\n")
-    A(f"Total {budget['total_tokens']:,} tokens ({budget['prompt_tokens']:,} prompt / {budget['completion_tokens']:,} completion), "
-      f"{budget['calls']} LLM calls ({budget['cached_calls']} cache hits), {budget['wall_seconds'] / 60:.1f} min wall-clock "
-      f"(budget {budget['max_tokens']:,} tokens / {budget['max_seconds'] / 60:.0f} min).\n")
-    A("| stage | calls | prompt tok | completion tok | LLM seconds |\n|---|---|---|---|---|")
+    A(f"{budget['calls']} LLM calls, of which **{budget['cached_calls']} were replayed from the on-disk LLM cache** "
+      "(identical prompt + model + parameters from an earlier run; temperature 0 and fixed seeds make them reproducible). "
+      f"Freshly computed in this run: {budget['total_tokens']:,} tokens ({budget['prompt_tokens']:,} prompt / "
+      f"{budget['completion_tokens']:,} completion), {budget['llm_seconds'] / 60:.1f} min of LLM time; wall-clock "
+      f"{budget['wall_seconds'] / 60:.1f} min (budget {budget['max_tokens']:,} tokens / {budget['max_seconds'] / 60:.0f} min). "
+      "Token and time figures below therefore cover fresh calls only; a cold run of this factory on a laptop CPU "
+      "takes 1-2 hours.\n")
+    A("| stage | calls | of which cached | fresh prompt tok | fresh completion tok | fresh LLM seconds |\n|---|---|---|---|---|---|")
     for st, v in sorted(budget["by_stage"].items()):
-        A(f"| {st} | {v['calls']} | {v['prompt_tokens']:,} | {v['completion_tokens']:,} | {v['seconds']:.0f} |")
+        A(f"| {st} | {v['calls']} | {v['cached']} | {v['prompt_tokens']:,} | {v['completion_tokens']:,} | {v['seconds']:.0f} |")
     (out / "report.md").write_text("\n".join(L) + "\n", encoding="utf-8")

@@ -82,6 +82,9 @@ def main(argv: list[str] | None = None) -> None:
     m.add_argument("agent")
     m.add_argument("--out", required=True)
     m.add_argument("--label", default="human")
+    bn = sub.add_parser("bench", help="measure real answer latency of a run's final agent (cache disabled)")
+    bn.add_argument("run")
+    bn.add_argument("--n", type=int, default=6)
     args = p.parse_args(argv)
 
     s = Settings()
@@ -121,6 +124,27 @@ def main(argv: list[str] | None = None) -> None:
         from .regression import compare
 
         print(compare(args.run, args.agent, args.out, s, label=args.label))
+    elif args.cmd == "bench":
+        # real CPU latency: cache disabled, first N eval questions of the run, final agent
+        import statistics
+        import time
+        from pathlib import Path
+
+        from .pipeline import load_cases
+        from .runtime import AgentRuntime
+
+        s.cache = False
+        run = Path(args.run)
+        rt = AgentRuntime.from_file(run / "agent.json", settings=s)
+        lat = []
+        for c in load_cases(run / "evalset.json")[: args.n]:
+            t0 = time.time()
+            rt.answer(c.question)
+            lat.append(round(time.time() - t0, 1))
+        out = {"model": s.model, "questions": len(lat), "latencies_s": lat, "median_s": statistics.median(lat),
+               "mean_s": round(statistics.mean(lat), 1), "note": "LLM cache disabled; laptop CPU (no GPU)"}
+        (run / "latency_benchmark.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+        print(json.dumps(out, indent=2))
 
 
 if __name__ == "__main__":

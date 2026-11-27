@@ -149,9 +149,11 @@ class Optimizer:
                 return new, {"change": f"retrieval.mode {old} -> hybrid", "why": "lexical retrieval misses paraphrased questions"}
             if not r.query_expansion and self._try("qe"):
                 r.query_expansion = True
-                return new, {"change": "retrieval.query_expansion off -> on",
-                             "why": f"evidence not in top 40 for {sum(x is None for x in ranks)} case(s): user wording "
-                                    "differs from document vocabulary; expand queries into document vocabulary"}
+                missing = sum(x is None for x in ranks)
+                why = (f"evidence not in the top 40 for {missing} case(s): user wording differs from document vocabulary"
+                       if missing else f"evidence ranks {sorted(x for x in ranks if x)} and widening top_k was already "
+                                       "tried; rewrite queries into document vocabulary to rank it higher")
+                return new, {"change": "retrieval.query_expansion off -> on", "why": why}
             if r.chunk_size > 100 and self._try(f"chunk<{r.chunk_size}"):
                 old = r.chunk_size
                 r.chunk_size = max(90, int(r.chunk_size * 0.65))

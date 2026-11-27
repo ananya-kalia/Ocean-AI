@@ -258,6 +258,9 @@ class EvalGenerator:
             if not q or not (wrong_nums & numbers(q)) or (right_nums - wrong_nums) & numbers(q) or len(q.split()) > 60:
                 self._reject("false-premise rewrite unusable (wrong value missing / true value leaked)")
                 continue
+            if self._audit(q, fact) == "no" or token_recall(qa.question, q) < 0.25:
+                self._reject("false-premise rewrite lost the topic (auditor / overlap)")
+                continue
             self._case_from_qa(QA(q, qa.answer, [fact], qa.quote, qa.chunk), "false_premise",
                                provenance={"prompt": "evalgen_single + evalgen_false_premise",
                                            "original_question": qa.question, "false_value": wrong,

@@ -228,5 +228,8 @@ def scorecard(verdicts: list[dict], results: list[dict]) -> dict:
         "missed_refusals": sum(1 for v in ref if not v["passed"]),
         "grounded_rate": round(len(grounded) / len(answered), 3) if answered else None,
         "citation_source_accuracy": round(sum(v["citation_hit"] for v in cit) / len(cit), 3) if cit else None,
-        "avg_latency_s": round(sum(r["latency_s"] for r in results) / len(results), 2) if results else None,
+        # only freshly computed answers count: cache replays would make CPU latency look instant
+        "avg_latency_s": (round(sum(r["latency_s"] for r in fresh) / len(fresh), 1)
+                          if (fresh := [r for r in results if not r.get("from_cache")]) else None),
+        "fresh_answers": len(fresh),
     }

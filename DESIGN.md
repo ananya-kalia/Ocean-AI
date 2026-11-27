@@ -18,6 +18,13 @@ code disposes.** Wherever a model output can be checked against something the pi
 | Eval case with a hallucinated answer | evidence quote verbatim in source chunk; each key fact present in the chunk with exact numbers | `evalgen._qa_from_chunk` |
 | Test that leaks its answer | rejected if all key facts appear in the question | same |
 | "Out-of-scope" test the docs actually answer | retrieval + groundability check with verified quote; rejected if answerable | `evalgen._answerable_by_docs` |
+| Key facts padded with details the question never asked (found in a real run: an internet-allowance question "requiring" that "equipment remains company property") | facts are the short answer span by construction; extra facts are removed when the auditor model (other family) consistently says the question doesn't ask for them | `evalgen._qa_from_chunk` |
+| Rewrites that drift in meaning ("paid bereavement leave" became "unpaid leave"; a merged question lost "within 60 days") | auditor must not consistently reject the original fact for the rewritten / merged question | `evalgen.make_ambiguous/make_scenarios/make_multi` |
+| A single 3B verifier "supports" anything by quoting a loosely related clause ("my salary this month" supported by the internet-allowance clause) | refusal cases are discarded only when BOTH models find verified support | `evalgen._answerable_by_docs` |
+| Eval set too easy -> meaningless 100% (found in a real run) | edge cases with code-made ground truth: false-premise questions (wrong value perturbed in code; agent must correct it) and first-person scenario questions | `evalgen.make_false_premises/make_scenarios` |
+| Citation validator rejecting valid citations like `"S1 > 5.1"` (found in a real run; it failed correct answers) | tolerant label extraction, unit-tested | `runtime._parse_citations` |
+| Prompt-example leakage: model copied "live weather" from the requirements prompt into an HR agent's needs, and the generator attached a weather tool (found in a real run) | only the requester's own words (brief + answers they typed) can justify a tool; needs not grounded in the brief are dropped; regression test with an LLM that proposes every tool | `generator.choose_tools`, `tests/test_tool_selection.py` |
+| Judge failing a correct calculator answer ("$9,910.20" vs fact "9,910.2": string mismatch fell through to the LLM judge, which said no) - found in a real run | numbers compared by value, words by token recall; a purely numeric fact is decided by value alone; unit-tested | `textutil.fact_in_text` |
 | Arithmetic ground truth from an LLM | totals computed in code from sampled catalogue rows | `evalgen.gen_tool_cases` |
 | Judge position bias | every LLM verdict asked twice with options swapped; disagreement counts as a fail | `judge._llm_fact` |
 | Judge verbosity bias | no holistic scores, only atomic per-fact / per-claim questions; canaries test padded wrong answers | `judge.fact_check`, `judge.canaries` |
@@ -29,6 +36,17 @@ code disposes.** Wherever a model output can be checked against something the pi
 | Optimiser "fixes" a test by pasting the answer into the prompt | leakage guard rejects rules containing expected-answer numbers / terms | `critic.Optimizer.leaks` |
 | Optimiser overfits | decisions use the dev split only; holdout reported separately; fixes that don't improve dev are rolled back | `pipeline`, report section 1 |
 | A suspiciously good score | report gives sample size, Wilson CI, dev/holdout gap, judge accuracy, limitations | `report.py` |
+
+## How these checks were found
+
+Most rows in the table above were added after **auditing real runs by hand**: reading every answer next to its
+verdict rather than trusting the score. Two examples:
+
+- The first HR run scored 6/18. The cause turned out to be the citation validator, not the agent.
+- A later run scored 27/27. The verdicts were all correct, but the eval set was too easy. Adding false-premise
+  and scenario cases brought the score down to a believable 93% and gave the optimiser real failures to work on.
+
+That loop is the point of the exercise: a pipeline built from small models must be checked against itself.
 
 ## Key decisions
 

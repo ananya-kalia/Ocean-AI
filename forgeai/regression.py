@@ -65,7 +65,7 @@ def regress(run_dir: str, new_docs: str, out_dir: str, settings: Settings | None
     r = Retriever(docs, {"chunk_size": 160, "chunk_overlap": 25, "top_k": 5, "mode": "hybrid" if emb else "bm25"},
                   embedder=embedder)
     log("  re-running groundability guard on the new documents")
-    req2 = groundability_guard(llm, req2, docs, r, log=log)
+    req2 = groundability_guard(llm, req2, docs, r, log=log, auditor=LLM(s, s.judge_model, B, role="judge"))
     (out / "requirements.md").write_text(requirements_markdown(req2), encoding="utf-8")
     new_def = copy.deepcopy(old_def)
     new_def.docs_dir = portable_path(new_docs)

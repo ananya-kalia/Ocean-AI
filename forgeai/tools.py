@@ -156,7 +156,7 @@ def registry(docs: list[Document] | None = None) -> dict[str, ToolSpec]:
             description="Evaluate an arithmetic expression exactly (e.g. '12 * 45.5 * 0.9').",
             args={"expression": "arithmetic expression using + - * / ** ( ) round min max"},
             when_needed="The agent must compute totals, quotes, discounts, pro-rata amounts, conversions or other arithmetic.",
-            signals=["calculat", "totals", "order total", "total cost", "discount", "estimate", "compute",
+            signals=["calculat", "total", "discount", "estimate", "compute",
                      "pro-rata", "prorat", "convert", "multiply", "percentage", "work out"],
             fn=calculator,
         ),

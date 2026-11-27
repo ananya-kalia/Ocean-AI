@@ -42,10 +42,15 @@ def run_block(name: str, title: str) -> list[str]:
         s = h["scorecard"]
         L.append(f"| {h['iteration']} | {h['change'][:90]} | {pct(s['dev_pass_rate'])} | {pct(s['holdout_pass_rate'])} | "
                  f"{pct(s['pass_rate'])} | {h['decision']} |")
+    bench = d / "latency_benchmark.json"
+    lat = ""
+    if bench.exists():
+        b = json.loads(bench.read_text(encoding="utf-8"))
+        lat = f" Real answer latency (cache off, laptop CPU): median {b['median_s']} s over {b['questions']} questions."
     L += ["", f"**Final: {final['passed']}/{final['total']} = {pct(final['pass_rate'])}** (from {pct(first['pass_rate'])}); "
               f"answer accuracy {pct(final['answer_accuracy'])}, refusal accuracy {pct(final['refusal_accuracy'])}, "
               f"LLM-judge canary accuracy {pct(canary['llm_judge_accuracy'])}; "
-              f"run took {budget['wall_seconds'] / 60:.0f} min / {budget['total_tokens']:,} tokens on a laptop CPU.", ""]
+              f"{budget['calls']} LLM calls ({budget['cached_calls']} replayed from cache).{lat}", ""]
     return L
 
 

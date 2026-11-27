@@ -119,14 +119,14 @@ class Factory:
         # 2. groundability guard + human checkpoint
         with B.stage("2-groundability"):
             log("STAGE 2  groundability guard")
-            req = groundability_guard(self.llm, req, docs, retriever, log=log)
+            req = groundability_guard(self.llm, req, docs, retriever, log=log, auditor=self.judge_llm)
             if req.groundability_flagged:
                 log(f"  !! GROUNDABILITY FLAG: documents cannot support {req.ungroundable_topics} -> converted to refusals")
             before = list(req.must_answer_topics)
             req = human_checkpoint(req, self.out, self.unattended, log=log)
             if req.must_answer_topics != before:
                 log("  requirements edited at checkpoint -> re-running groundability guard")
-                req = groundability_guard(self.llm, req, docs, retriever, log=log)
+                req = groundability_guard(self.llm, req, docs, retriever, log=log, auditor=self.judge_llm)
         return req
 
     def run(self) -> dict:

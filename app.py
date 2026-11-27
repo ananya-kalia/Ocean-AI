@@ -90,7 +90,8 @@ with tab_factory:
                 r = Retriever(docs, {"chunk_size": 160, "chunk_overlap": 25, "top_k": 5, "mode": "hybrid" if emb else "bm25"},
                               embedder=LLM(S, S.embed_model, Budget()) if emb else None)
                 req = draft_requirements(llm, ss["brief"], docs, tr)
-                ss["req"] = groundability_guard(llm, req, docs, r, log=lambda *_: None).model_dump()
+                ss["req"] = groundability_guard(llm, req, docs, r, log=lambda *_: None,
+                                                auditor=LLM(S, S.judge_model, Budget())).model_dump()
 
     if ss.get("req"):
         req = Requirements.model_validate(ss["req"])

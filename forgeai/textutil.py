@@ -120,7 +120,12 @@ def fact_in_text(fact: str, text: str, min_recall: float = 0.7) -> bool:
     fnums = numbers(fact)
     if fnums and not fnums.issubset(numbers(text)):
         return False
-    return token_recall(fact, text) >= min_recall
+    # numbers are compared by VALUE above ("9,910.2" == "$9,910.20"); words by token recall
+    words = [t for t in content_tokens(fact) if not re.fullmatch(r"[\d.,%$-]+", t)]
+    if not words:
+        return bool(fnums)
+    have = set(content_tokens(text))
+    return sum(t in have for t in words) / len(words) >= min_recall
 
 
 def similarity(a: str, b: str) -> float:

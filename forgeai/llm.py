@@ -52,6 +52,7 @@ class Budget:
     seconds: float = 0.0
     calls: int = 0
     cached_calls: int = 0
+    replayed_seconds: float = 0.0  # original compute time of calls served from the cache
     by_stage: dict[str, dict[str, float]] = field(default_factory=dict)
     _stage: str = "misc"
     _started: float = field(default_factory=time.time)
@@ -111,6 +112,7 @@ class Budget:
             "wall_seconds": round(self.wall_seconds, 1),
             "calls": self.calls,
             "cached_calls": self.cached_calls,
+            "replayed_llm_seconds": round(self.replayed_seconds, 1),
             "by_stage": self.by_stage,
         }
 
@@ -178,6 +180,8 @@ class LLM:
         self.budget = budget or Budget()
         self.role = role
         self._cache = _cache_for(settings)
+        self.cache_hits = 0  # per-handle counters let the runtime tell fresh answers from cache replays
+        self.fresh_calls = 0
 
     # ------------------------------------------------------------------ raw chat
     def chat(
@@ -209,6 +213,8 @@ class LLM:
             hit = self._cache.get(key)
             if hit is not None:
                 self.budget.record(0, 0, 0.0, cached=True)
+                self.budget.replayed_seconds += float(hit.get("secs", 0.0))
+                self.cache_hits += 1
                 return hit["text"]
 
         self.budget.check()
@@ -219,8 +225,9 @@ class LLM:
             text, ptoks, ctoks = self._openai_chat(messages, schema, temperature, max_tokens, seed)
         secs = time.time() - t0
         self.budget.record(ptoks, ctoks, secs, cached=False)
+        self.fresh_calls += 1
         if self._cache is not None:
-            self._cache.put(key, {"text": text})
+            self._cache.put(key, {"text": text, "secs": round(secs, 2), "p": ptoks, "c": ctoks})
         return text
 
     def _ollama_chat(self, messages, schema, temperature, max_tokens, seed, num_ctx):
