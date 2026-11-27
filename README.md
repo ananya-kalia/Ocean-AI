@@ -100,7 +100,46 @@ Configuration is via environment variables (`forgeai/config.py`). Examples: `FOR
 | Regression mode | `forgeai regress`; demo: HR documents edited (`demos/hr_policy/docs_v2`) -> `runs/hr_policy_regression/regression_report.md` separates **stale tests** (evidence changed) from **real regressions** |
 | Web UI | `app.py` (Streamlit): factory with interview + checkpoint + live log, run reports, chat |
 
-RESULTS_PLACEHOLDER
+<!-- RESULTS:START -->
+## Results of the two demonstration runs
+
+Both runs are committed in full: requirements, candidate and final definitions, eval sets, per-iteration answers + verdicts + diagnoses, scorecards, judge canaries, budget and the report.
+
+### Demo 1 - HR policy assistant (3 policy PDFs) - [`runs/hr_policy/`](runs/hr_policy/report.md)
+
+- **Tools attached:** none. **Groundability flags:** salary for current month, pending leave requests status, The assistant should be able to look up the status of pending leave requests for the shore staff.
+- **Eval set:** 26 verified cases (answerable 10, false_premise 1, ambiguous 1, scenario 2, multi_doc 3, out_of_scope 4, ungroundable 5); 37 generated candidates rejected by verification
+- **Tournament:** strict 19/19 (winner), conversational 18/19, stepwise 19/19
+
+| iteration | change | dev | holdout | all | decision |
+|---|---|---|---|---|---|
+| 0 | initial generated agent (tournament winner: strict) | 100% | 86% | 96% | baseline |
+
+**Final: 25/26 = 96%** (from 96%); answer accuracy 94%, refusal accuracy 100%, LLM-judge canary accuracy 88%; 262 LLM calls (233 replayed from cache). Real answer latency (cache off, laptop CPU): median 11.5 s over 6 questions.
+
+### Demo 2 - Ship-spares procurement assistant (catalogue CSV + 3 PDFs) - [`runs/ship_spares/`](runs/ship_spares/report.md)
+
+- **Tools attached:** csv_lookup, calculator, current_date. **Groundability flags:** none
+- **Eval set:** 25 verified cases (answerable 11, ambiguous 2, multi_doc 3, out_of_scope 4, tool 5); 45 generated candidates rejected by verification
+- **Tournament:** strict 15/18, conversational 17/18 (winner), stepwise 16/18
+
+| iteration | change | dev | holdout | all | decision |
+|---|---|---|---|---|---|
+| 0 | initial generated agent (tournament winner: conversational) | 94% | 100% | 96% | baseline |
+| 1 | retrieval.top_k 7 -> 9 | 89% | 100% | 92% | reverted |
+| 2 | retrieval.query_expansion off -> on | 83% | 100% | 88% | reverted |
+
+**Final: 24/25 = 96%** (from 96%); answer accuracy 95%, refusal accuracy 100%, LLM-judge canary accuracy 88%; 608 LLM calls (577 replayed from cache). Real answer latency (cache off, laptop CPU): median 31.1 s over 6 questions.
+
+### Regression mode - HR documents changed ([`report`](runs/hr_policy_regression/regression_report.md))
+
+Changed documents: leave_policy.pdf, remote_work_and_conduct.pdf, travel_expense_policy.pdf. Old eval set on the regenerated agent: **77%**. Outcomes: REGRESSION: 4, now passing: 1, STALE TEST - evidence no longer in documents (expected break): 2, still passing: 19.
+
+### Factory vs hand-written baseline ([`comparison`](runs/hr_policy/baseline_comparison.md))
+
+On the factory's HR eval set: factory agent **96%**, hand-written agent **88%**.
+
+<!-- RESULTS:END -->
 
 ## Repository layout
 

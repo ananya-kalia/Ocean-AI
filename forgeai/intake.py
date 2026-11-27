@@ -115,6 +115,7 @@ def groundability_guard(llm: LLM, req: Requirements, docs: list[Document], retri
     hallucinating - a real quote about a *different* subject is not support). Unsupported topics are
     turned into refusal topics, so the generated agent cannot hallucinate the gap away."""
     results: list[TopicSupport] = []
+    corpus_vocab = set(content_tokens(" ".join(d.text for d in docs)))
     for topic in req.must_answer_topics:
         hits = retriever.search(topic, k=5)
         passages = "\n\n".join(f"(doc: {h.chunk.doc_id})\n{h.chunk.text[:900]}" for h in hits)
@@ -152,6 +153,15 @@ def groundability_guard(llm: LLM, req: Requirements, docs: list[Document], retri
                                + ts.note).strip()
             except LLMError:
                 pass
+        # A REAL quote can still be about a different subject ("allowance paid through payroll" is not salary).
+        # Deterministic check: if most of the topic's key terms never occur anywhere in the documents, the
+        # documents cannot be about it. (An LLM quote-relevance audit was tried and failed calibration:
+        # llama3.2:3b 2/10, qwen2.5:3b 4/10 on known pairs - see DESIGN.md.)
+        terms = set(content_tokens(topic))
+        absent = sorted(t for t in terms if t not in corpus_vocab)
+        if ts.status != "unsupported" and not tool_backed and terms and len(absent) / len(terms) > 0.5:
+            ts.status = "unsupported"
+            ts.note = (f"key terms never appear in the documents: {absent}. " + ts.note).strip()
         ts.evidence_docs = [d for d in ts.evidence_docs if any(d == x.doc_id for x in docs)]
         results.append(ts)
         log(f"  - {topic!r}: {ts.status}" + (" (quote verified)" if ts.verified_quote else ""))
