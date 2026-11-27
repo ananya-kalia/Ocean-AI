@@ -1,0 +1,171 @@
+{
+  "agent_name": "ShoreHR-Assistant",
+  "purpose": "To provide accurate and up-to-date HR policy answers for shore staff in the head office and regional offices, including leave, sick days, parental leave, business travel and expense claims, working from home, and the code of conduct.",
+  "scope": "The assistant will use live data to calculate the salary for the current month and look up the status of pending leave requests for shore staff. It will provide answers based on the provided HR policies and documents, and will not provide generic answers or look up records outside the scope of the provided documents.",
+  "audience": "Shore staff in the head office and regional offices who frequently ask HR questions about HR policies and their own leave and salary status.",
+  "tone": "Professional and concise, providing clear and accurate answers to HR policy questions.",
+  "must_answer_topics": [
+    "annual leave entitlement",
+    "sick leave entitlement",
+    "parental leave entitlement",
+    "business travel and expense claims",
+    "working from home policy",
+    "code of conduct"
+  ],
+  "must_refuse_topics": [
+    "legal advice",
+    "personal data of others",
+    "general chit-chat",
+    "looking up records outside the provided documents",
+    "calculating salary based on live data outside the provided documents"
+  ],
+  "out_of_scope_examples": [
+    "How to file a grievance",
+    "How to apply for a leave of absence",
+    "How to report a conflict of interest",
+    "How to request a remote work arrangement",
+    "How to report a safety issue"
+  ],
+  "assumptions": [
+    "The assistant will use live data to calculate the salary for the current month based on the live payroll system.",
+    "The assistant will look up the status of pending leave requests for the shore staff.",
+    "The assistant will provide answers based on the provided HR policies and documents, and will not provide generic answers or look up records outside the scope of the provided documents.",
+    "dropped capability 'The assistant should be able to calculate the salary for the current month based on the live payroll system.': not requested in the brief",
+    "dropped capability 'The assistant should be able to provide answers based on the provided HR policies and documents, and will not provide generic answers or look up records outside the scope of the provided documents.': not requested in the brief"
+  ],
+  "needs": [
+    "The assistant should be able to look up the status of pending leave requests for the shore staff."
+  ],
+  "groundability": [
+    {
+      "topic": "annual leave entitlement",
+      "status": "supported",
+      "evidence_docs": [
+        "leave_policy.pdf"
+      ],
+      "evidence_quote": "[leave_policy.pdf > 2. Annual Leave] 2.1 Full-time shore staff are entitled to 24 working days of paid annual leave per calendar year.",
+      "note": "The passage provides specific details about annual leave entitlements for full-time shore staff, including the number of days and conditions for taking leave.",
+      "verified_quote": true
+    },
+    {
+      "topic": "sick leave entitlement",
+      "status": "supported",
+      "evidence_docs": [
+        "leave_policy.pdf"
+      ],
+      "evidence_quote": "[leave_policy.pdf > 4.1 Shore staff are entitled to 12 days of paid sick leave per calendar year. 4.2 Employees must inform their line manager before 10:00 on the first day of absence. 4.3 A medical certificate is required for any sickness absence longer than 2 consecutive working days. 4.4 Sick leave does not accrue and cannot be carried over into the next year. 4.5 Absences beyond the paid entitlement are handled under the Long-Term Absence procedure, administered by HR together with the occupational health provider.]",
+      "note": "The provided passages contain specific details about sick leave entitlements, including the number of days, conditions, and procedures related to sick leave.",
+      "verified_quote": true
+    },
+    {
+      "topic": "parental leave entitlement",
+      "status": "supported",
+      "evidence_docs": [
+        "leave_policy.pdf"
+      ],
+      "evidence_quote": "[leave_policy.pdf > 5. Parental Leave]",
+      "note": "The evidence_quote provides detailed information about parental leave entitlements, including maternity leave, paternity leave, adoption leave, and the requirements for notification and phased return.",
+      "verified_quote": true
+    },
+    {
+      "topic": "business travel and expense claims",
+      "status": "supported",
+      "evidence_docs": [
+        "travel_expense_policy.pdf"
+      ],
+      "evidence_quote": "8.1 Expense claims must be submitted in the ExpensePro portal within 30 days of the end of the trip. 8.2 Itemised receipts are required for every expense above USD 25. 8.3 Claims are approved by the line manager. Claims with a total above USD 2,000 also require department head approval. 8.4 Approved claims are reimbursed in the next monthly payroll run. 8.5 Claims submitted more than 90 days after the trip will not be reimbursed.",
+      "note": "",
+      "verified_quote": true
+    },
+    {
+      "topic": "working from home policy",
+      "status": "supported",
+      "evidence_docs": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "evidence_quote": "Eligible employees may work from home for up to 2 days per week. Home-working days are agreed with the line manager and recorded in the HR portal.",
+      "note": "The policy provides details on eligibility, work arrangements, core hours, and information security requirements for remote work.",
+      "verified_quote": true
+    },
+    {
+      "topic": "code of conduct",
+      "status": "supported",
+      "evidence_docs": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "evidence_quote": "[remote_work_and_conduct.pdf > 10. Disciplinary Matters] 10.1 Breaches of this code may result in disciplinary action up to and including dismissal, in line with the Disciplinary Procedure HR-11.",
+      "note": "",
+      "verified_quote": true
+    },
+    {
+      "topic": "salary for current month",
+      "status": "unsupported",
+      "evidence_docs": [],
+      "evidence_quote": "",
+      "note": "None of the provided documents contain specific information about salary for the current month. The documents cover topics such as remote work policies, leave policies, and equipment allowances, but do not provide details about current month salaries.",
+      "verified_quote": false
+    },
+    {
+      "topic": "pending leave requests status",
+      "status": "unsupported",
+      "evidence_docs": [
+        "leave_policy.pdf"
+      ],
+      "evidence_quote": "[leave_policy.pdf > 2. Annual Leave] 2.1 Full-time shore staff are entitled to 24 working days of paid annual leave per calendar year. 2.2 Annual leave accrues at 2 working days per completed month of service. New joiners may take leave only once it has accrued, except with written approval from their line manager.",
+      "note": "overridden: the documents describe the policy/process, but answering this needs a capability no tool or document provides ('The assistant should be able to look up the status of pending leave requests for the shore staff.'). The provided passage contains specific information about annual leave entitlements, accrual, and approval process, which are relevant to the 'pending leave requests status' topic.",
+      "verified_quote": true
+    },
+    {
+      "topic": "The assistant should be able to look up the status of pending leave requests for the shore staff.",
+      "status": "unsupported",
+      "evidence_docs": [],
+      "evidence_quote": "",
+      "note": "capability requested but no available tool or document provides it",
+      "verified_quote": false
+    }
+  ],
+  "ungroundable_topics": [
+    "salary for current month",
+    "pending leave requests status",
+    "The assistant should be able to look up the status of pending leave requests for the shore staff."
+  ],
+  "groundability_flagged": true,
+  "interview": [
+    {
+      "question": "Who exactly are the shore staff you are referring to? Are they employees in the head office, regional offices, or both?",
+      "why": "The brief mentions 'shore staff' but does not specify which offices they belong to.",
+      "default": "The shore staff are employees in both the head office and regional offices.",
+      "answer": "The shore staff are employees in both the head office and regional offices.",
+      "answered_by": "default"
+    },
+    {
+      "question": "What specific HR policies should the assistant cover? Are there any policies that should be excluded?",
+      "why": "The brief mentions various HR policies but does not specify which ones should be covered.",
+      "default": "The assistant should cover the following policies: leave_policy.pdf, remote_work_and_conduct.pdf, and travel_expense_policy.pdf. Other policies should be excluded.",
+      "answer": "The assistant should cover the following policies: leave_policy.pdf, remote_work_and_conduct.pdf, and travel_expense_policy.pdf. Other policies should be excluded.",
+      "answered_by": "default"
+    },
+    {
+      "question": "Should the assistant compute things, look up records, or use live data to provide answers? For example, should it calculate the salary for the current month based on live data?",
+      "why": "The brief mentions providing answers based on policies but does not specify how to handle calculations or record lookups.",
+      "default": "The assistant should use live data to calculate the salary for the current month based on the live payroll system.",
+      "answer": "The assistant should use live data to calculate the salary for the current month based on the live payroll system.",
+      "answered_by": "default"
+    },
+    {
+      "question": "What should the assistant do when the documents do not cover a question? Should it provide a generic answer or suggest looking up the policy in the documents?",
+      "why": "The brief mentions that the assistant should give short, accurate answers based on policies, but does not specify how to handle gaps in the documents.",
+      "default": "If the documents do not cover a question, the assistant should suggest looking up the policy in the documents or provide a generic answer based on the company's general HR guidelines.",
+      "answer": "If the documents do not cover a question, the assistant should suggest looking up the policy in the documents or provide a generic answer based on the company's general HR guidelines.",
+      "answered_by": "default"
+    },
+    {
+      "question": "Should the assistant look up the status of pending leave requests for the shore staff? How should it handle cases where the status is not available in the documents?",
+      "why": "The brief mentions providing the status of pending leave requests, but does not specify how to handle cases where the status is not available.",
+      "default": "The assistant should look up the status of pending leave requests for the shore staff. If the status is not available in the documents, the assistant should inform the user that the status is not covered in the provided documents and suggest looking up the policy in the documents or providing a generic answer based on the company's general HR guidelines.",
+      "answer": "The assistant should look up the status of pending leave requests for the shore staff. If the status is not available in the documents, the assistant should inform the user that the status is not covered in the provided documents and suggest looking up the policy in the documents or providing a generic answer based on the company's general HR guidelines.",
+      "answered_by": "default"
+    }
+  ],
+  "approved_by": "auto-approved (unattended mode)"
+}

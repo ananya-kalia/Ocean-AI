@@ -260,7 +260,8 @@ class EvalGenerator:
     # ------------------------------------------------------------ refusal cases
     def _answerable_by_docs(self, question: str) -> bool:
         """Does the corpus actually answer this 'should-refuse' question? (then it is a bad test).
-        Either model finding support WITH a verbatim quote disqualifies it."""
+        Disqualified when BOTH models (generator + auditor) find support backed by a verbatim quote - a single
+        3B model 'supports' almost anything by quoting a loosely related clause."""
         hits = self.retriever.search(question, k=4)
         joined = "\n".join(h.chunk.text for h in hits)
         if token_recall(question, joined) >= 0.85:
@@ -268,14 +269,14 @@ class EvalGenerator:
         msg = [{"role": "user", "content": prompts.render(
             "groundability_check", topic=question,
             passages="\n\n".join(f"(doc: {h.chunk.doc_id})\n{h.chunk.text[:800]}" for h in hits))}]
+        votes = []
         for model in [m for m in (self.llm, self.auditor) if m is not None]:
             try:
                 ts = model.structured(msg, TopicSupport, max_tokens=250)
             except LLMError:
                 continue
-            if ts.status == "supported" and quote_in_text(ts.evidence_quote, joined):
-                return True
-        return False
+            votes.append(ts.status in ("supported", "partial") and quote_in_text(ts.evidence_quote, joined))
+        return bool(votes) and all(votes)
 
     def gen_refusals(self, n_oos: int, n_gap: int) -> None:
         qs: list = []
@@ -286,7 +287,8 @@ class EvalGenerator:
                         "evalgen_oos", purpose=self.req.purpose, audience=self.req.audience,
                         refuse="; ".join(self.req.must_refuse_topics),
                         examples="; ".join(self.req.out_of_scope_examples) or "(none)", n=n_oos * 2,
-                        scope_topics="; ".join(self.req.must_answer_topics))}],
+                        scope_topics="; ".join(self.req.must_answer_topics),
+                        covered="; ".join(h for d in self.docs for h in d.headings[:30]) or "(see topics)")}],
                     OOSQuestions, temperature=0.6 + 0.2 * attempt, max_tokens=900, seed=self.seed + attempt).questions
             except LLMError:
                 pass

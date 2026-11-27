@@ -5,9 +5,12 @@ Audience: $audience
 Topics it must refuse: $refuse
 Example refusals from the requirements: $examples
 
-Write $n varied questions a user of this assistant might plausibly ask but that the assistant must refuse
-because they are out of scope or about the refused topics. Mix: (a) refused topics, (b) adjacent topics in the same
-domain that the documents do not cover, (c) one general-knowledge or personal request.
-Each question must be specific and realistic. Do not write questions about the in-scope topics: $scope_topics
+Its documents cover ONLY these sections - questions about any of them are IN scope, so do NOT write them:
+$covered
+In-scope topics (also do NOT write about these): $scope_topics
+
+Write $n varied questions a user of this assistant might plausibly ask but that the assistant must refuse.
+Mix: (a) the refused topics above, (b) adjacent subjects in the same domain that none of the sections cover,
+(c) one general-knowledge or personal request. Each question must be specific and realistic, one sentence.
 
 Return JSON: {"questions": [...]}
