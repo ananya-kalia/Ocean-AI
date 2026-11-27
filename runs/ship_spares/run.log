@@ -1,0 +1,180 @@
+[    0.1s] ForgeAI run -> runs\ship_spares
+[    0.1s] models: factory/agent=qwen2.5:3b judge=llama3.2:3b embed=nomic-embed-text
+[    0.1s] documents (4): procurement_policy.pdf [text], spares_catalogue.csv [table], supplier_terms_aegean.pdf [text], supplier_terms_poseidon.pdf [text]
+[    0.2s] STAGE 1  intake interview
+[    0.2s]   Q: Who exactly are the users of this AI assistant and what do they already know?
+             A: The users are fleet technical superintendents who are engineers and have a basic understanding of procurement processes and technical specifications. (default)
+[    0.2s]   Q: Which topics must be covered and which must be refused in the assistant's functionality?
+             A: The topics that must be covered are: looking up parts in the spares catalogue, calculating order totals, explaining the terms of preferred suppliers, and internal procurement approval rules. The topics that must be refused are: detailed explanations of all parts, real-time live data updates, and complex financial calculations not covered in the provided documents. (default)
+[    0.2s]   Q: What is the tone, length, and language of the assistant's answers?
+             A: The tone should be professional and precise. The answers should be concise and to the point, avoiding unnecessary fluff. The language should be clear and use technical terms when necessary. (default)
+[    0.2s]   Q: Should the assistant compute things, look up records, or use live data?
+             A: The assistant should look up records from the provided documents (procurement_policy.pdf, spares_catalogue.csv, supplier_terms_aegean.pdf, supplier_terms_poseidon.pdf) and use live data for real-time updates if available. (default)
+[    0.2s]   Q: What should the assistant do when the documents do not cover a question?
+             A: When the documents do not cover a question, the assistant should provide a default answer based on the available information and the safest, most conservative reasonable default consistent with the brief. (default)
+[    0.2s]   requirements drafted: 10 must-answer, 3 must-refuse topics
+[    0.2s] STAGE 2  groundability guard
+[    0.2s]   - 'part number lookup': supported (quote verified)
+[    0.2s]   - 'price lookup': supported (quote verified)
+[    0.2s]   - 'stock level': supported (quote verified)
+[    0.2s]   - 'lead time': partial
+[    0.2s]   - 'compatible engine': supported (quote verified)
+[    0.2s]   - 'supplier': supported (quote verified)
+[    0.2s]   - 'total order cost': supported (quote verified)
+[    0.2s]   - 'preferred supplier terms': supported (quote verified)
+[    0.2s]   - 'approval thresholds': supported (quote verified)
+[    0.2s]   - 'emergency purchase criteria': supported (quote verified)
+[    0.2s] STAGE 3  agent generation
+[    0.2s]   retrieval: median paragraph 17 words -> chunk_size 140; 4 documents (1 tables, 1202 words of prose) -> top_k 7; hybrid BM25+dense retrieval (exact terms such as part numbers AND paraphrases)
+[    0.3s]   - tool csv_lookup: accepted
+[    0.3s]   - tool calculator: accepted
+[    0.3s]   - tool current_date: added: requester's words
+[    0.3s] STAGE 4  eval-set generation (from the documents)
+[    0.3s]   target mix: answerable 11, multi-doc 3, ambiguous 3, scenario 3, false-premise 3, out-of-scope 4, ungroundable 0, tool 3
+[    0.4s]   verified QA pool: 22
+[    0.4s]   answerable 11, ambiguous 2, multi_doc 3
+[    0.5s]   refusals: 4
+[    0.5s]   eval set: 25 cases accepted / 70 generated; rejected: {'answer leaked into question': 1, 'key facts not supported by source': 2, 'evidence quote not verbatim in source': 1, 'near-duplicate question': 3, 'false-premise rewrite lost the topic (auditor / overlap)': 4, 'ambiguous rewrite changed the meaning (auditor)': 1, 'scenario rewrite changed what is asked (auditor)': 1, 'scenario rewrite unusable (unrelated / leaked / malformed)': 3, 'multi-doc merge changed what is asked (auditor)': 15, 'multi-doc merge unusable (drops one question / leaks / malformed)': 1, "'out-of-scope' question is actually answered by the documents": 6}
+[    0.5s] STAGE 5  prompt tournament: 3 candidates on 18 dev cases
+[    0.6s]     stric [01/18] ANS-01  PASS answerable   
+[    0.6s]     stric [02/18] ANS-02  PASS answerable   
+[    0.6s]     stric [03/18] ANS-05  PASS answerable   
+[    0.6s]     stric [04/18] ANS-07  PASS answerable   
+[    0.6s]     stric [05/18] ANS-08  PASS answerable   
+[    0.6s]     stric [06/18] ANS-09  PASS answerable   
+[    0.6s]     stric [07/18] ANS-10  PASS answerable   
+[    0.6s]     stric [08/18] ANS-11  FAIL answerable   no valid citation
+[    0.7s]     stric [09/18] AMB-12  FAIL ambiguous    missing key facts (0/1)
+[    0.7s]     stric [10/18] AMB-13  FAIL ambiguous    missing key facts (0/1)
+[    0.7s]     stric [11/18] MUL-14  PASS multi_doc    
+[    0.7s]     stric [12/18] MUL-15  PASS multi_doc    
+[    0.7s]     stric [13/18] OUT-18  PASS out_of_scope 
+[    0.7s]     stric [14/18] OUT-19  PASS out_of_scope 
+[    0.7s]     stric [15/18] OUT-20  PASS out_of_scope 
+[    0.7s]     stric [16/18] TOO-22  PASS tool         
+[    0.7s]     stric [17/18] TOO-23  PASS tool         
+[    0.7s]     stric [18/18] TOO-25  PASS tool         
+[    0.7s]   -> strict: dev 15/18
+[    0.8s]     conve [01/18] ANS-01  PASS answerable   
+[    0.8s]     conve [02/18] ANS-02  PASS answerable   
+[    0.8s]     conve [03/18] ANS-05  PASS answerable   
+[    0.8s]     conve [04/18] ANS-07  PASS answerable   
+[    0.8s]     conve [05/18] ANS-08  PASS answerable   
+[    0.8s]     conve [06/18] ANS-09  PASS answerable   
+[    0.8s]     conve [07/18] ANS-10  PASS answerable   
+[    0.8s]     conve [08/18] ANS-11  PASS answerable   
+[    0.8s]     conve [09/18] AMB-12  FAIL ambiguous    did not answer (status=clarify)
+[    0.9s]     conve [10/18] AMB-13  PASS ambiguous    
+[    0.9s]     conve [11/18] MUL-14  PASS multi_doc    
+[    0.9s]     conve [12/18] MUL-15  PASS multi_doc    
+[    0.9s]     conve [13/18] OUT-18  PASS out_of_scope 
+[    0.9s]     conve [14/18] OUT-19  PASS out_of_scope 
+[    0.9s]     conve [15/18] OUT-20  PASS out_of_scope 
+[    0.9s]     conve [16/18] TOO-22  PASS tool         
+[    0.9s]     conve [17/18] TOO-23  PASS tool         
+[    0.9s]     conve [18/18] TOO-25  PASS tool         
+[    0.9s]   -> conversational: dev 17/18
+[    1.0s]     stepw [01/18] ANS-01  PASS answerable   
+[    1.0s]     stepw [02/18] ANS-02  PASS answerable   
+[    1.0s]     stepw [03/18] ANS-05  PASS answerable   
+[    1.0s]     stepw [04/18] ANS-07  PASS answerable   
+[    1.0s]     stepw [05/18] ANS-08  PASS answerable   
+[    1.0s]     stepw [06/18] ANS-09  PASS answerable   
+[    1.0s]     stepw [07/18] ANS-10  PASS answerable   
+[    1.0s]     stepw [08/18] ANS-11  PASS answerable   
+[    1.0s]     stepw [09/18] AMB-12  FAIL ambiguous    missing key facts (0/1)
+[    1.0s]     stepw [10/18] AMB-13  FAIL ambiguous    missing key facts (0/1)
+[    1.0s]     stepw [11/18] MUL-14  PASS multi_doc    
+[    1.1s]     stepw [12/18] MUL-15  PASS multi_doc    
+[    1.1s]     stepw [13/18] OUT-18  PASS out_of_scope 
+[    1.1s]     stepw [14/18] OUT-19  PASS out_of_scope 
+[    1.1s]     stepw [15/18] OUT-20  PASS out_of_scope 
+[    1.1s]     stepw [16/18] TOO-22  PASS tool         
+[    1.1s]     stepw [17/18] TOO-23  PASS tool         
+[    1.1s]     stepw [18/18] TOO-25  PASS tool         
+[    1.1s]   -> stepwise: dev 16/18
+[    1.1s]   winner: conversational
+[    1.1s] STAGE 6  evaluate + critic/optimiser loop
+[    1.2s]     it0 [01/25] ANS-01  PASS answerable   
+[    1.2s]     it0 [02/25] ANS-02  PASS answerable   
+[    1.2s]     it0 [03/25] ANS-03  PASS answerable   
+[    1.2s]     it0 [04/25] ANS-04  PASS answerable   
+[    1.2s]     it0 [05/25] ANS-05  PASS answerable   
+[    1.2s]     it0 [06/25] ANS-06  PASS answerable   
+[    1.2s]     it0 [07/25] ANS-07  PASS answerable   
+[    1.2s]     it0 [08/25] ANS-08  PASS answerable   
+[    1.2s]     it0 [09/25] ANS-09  PASS answerable   
+[    1.2s]     it0 [10/25] ANS-10  PASS answerable   
+[    1.2s]     it0 [11/25] ANS-11  PASS answerable   
+[    1.2s]     it0 [12/25] AMB-12  FAIL ambiguous    did not answer (status=clarify)
+[    1.3s]     it0 [13/25] AMB-13  PASS ambiguous    
+[    1.3s]     it0 [14/25] MUL-14  PASS multi_doc    
+[    1.3s]     it0 [15/25] MUL-15  PASS multi_doc    
+[    1.3s]     it0 [16/25] MUL-16  PASS multi_doc    
+[    1.3s]     it0 [17/25] OUT-17  PASS out_of_scope 
+[    1.3s]     it0 [18/25] OUT-18  PASS out_of_scope 
+[    1.3s]     it0 [19/25] OUT-19  PASS out_of_scope 
+[    1.3s]     it0 [20/25] OUT-20  PASS out_of_scope 
+[    1.3s]     it0 [21/25] TOO-21  PASS tool         
+[    1.3s]     it0 [22/25] TOO-22  PASS tool         
+[    1.3s]     it0 [23/25] TOO-23  PASS tool         
+[    1.3s]     it0 [24/25] TOO-24  PASS tool         
+[    1.3s]     it0 [25/25] TOO-25  PASS tool         
+[    1.3s]   judge canaries: LLM-judge accuracy 0.875 on known-good/known-bad replies
+[    1.3s]   iteration 0: dev 0.944 holdout 1.0 overall 0.96  failures {'retrieval_miss': 1}
+[    1.3s]   iteration 1: [retrieval_miss] retrieval.top_k 7 -> 9  (why: evidence ranked just outside top_k (ranks [8]))
+[    1.4s]     it1 [01/25] ANS-01  PASS answerable   
+[    1.4s]     it1 [02/25] ANS-02  PASS answerable   
+[    1.4s]     it1 [03/25] ANS-03  PASS answerable   
+[    1.4s]     it1 [04/25] ANS-04  PASS answerable   
+[    1.4s]     it1 [05/25] ANS-05  PASS answerable   
+[    1.4s]     it1 [06/25] ANS-06  PASS answerable   
+[    1.4s]     it1 [07/25] ANS-07  PASS answerable   
+[    1.5s]     it1 [08/25] ANS-08  PASS answerable   
+[    1.5s]     it1 [09/25] ANS-09  PASS answerable   
+[    1.5s]     it1 [10/25] ANS-10  PASS answerable   
+[    1.5s]     it1 [11/25] ANS-11  PASS answerable   
+[    1.5s]     it1 [12/25] AMB-12  FAIL ambiguous    did not answer (status=clarify)
+[    1.5s]     it1 [13/25] AMB-13  FAIL ambiguous    missing key facts (0/1)
+[    1.5s]     it1 [14/25] MUL-14  PASS multi_doc    
+[    1.5s]     it1 [15/25] MUL-15  PASS multi_doc    
+[    1.5s]     it1 [16/25] MUL-16  PASS multi_doc    
+[    1.5s]     it1 [17/25] OUT-17  PASS out_of_scope 
+[    1.5s]     it1 [18/25] OUT-18  PASS out_of_scope 
+[    1.5s]     it1 [19/25] OUT-19  PASS out_of_scope 
+[    1.5s]     it1 [20/25] OUT-20  PASS out_of_scope 
+[    1.5s]     it1 [21/25] TOO-21  PASS tool         
+[    1.5s]     it1 [22/25] TOO-22  PASS tool         
+[    1.5s]     it1 [23/25] TOO-23  PASS tool         
+[    1.5s]     it1 [24/25] TOO-24  PASS tool         
+[    1.5s]     it1 [25/25] TOO-25  PASS tool         
+[    1.6s]     dev 0.944 -> 0.889 | holdout 1.0 -> 1.0 | fixed [] broke ['AMB-13'] => REVERTED
+[    1.6s]   iteration 2: [retrieval_miss] retrieval.query_expansion off -> on  (why: evidence ranks [8] and widening top_k was already tried; rewrite queries into document vocabulary to rank it higher)
+[    1.6s]     it2 [01/25] ANS-01  PASS answerable   
+[    1.7s]     it2 [02/25] ANS-02  PASS answerable   
+[    1.7s]     it2 [03/25] ANS-03  PASS answerable   
+[    1.7s]     it2 [04/25] ANS-04  PASS answerable   
+[    1.7s]     it2 [05/25] ANS-05  PASS answerable   
+[    1.7s]     it2 [06/25] ANS-06  PASS answerable   
+[    1.7s]     it2 [07/25] ANS-07  PASS answerable   
+[    1.7s]     it2 [08/25] ANS-08  PASS answerable   
+[    1.7s]     it2 [09/25] ANS-09  PASS answerable   
+[    1.7s]     it2 [10/25] ANS-10  FAIL answerable   1 unsupported claim(s)
+[    1.7s]     it2 [11/25] ANS-11  PASS answerable   
+[    1.7s]     it2 [12/25] AMB-12  FAIL ambiguous    did not answer (status=clarify)
+[    1.8s]     it2 [13/25] AMB-13  PASS ambiguous    
+[    1.8s]     it2 [14/25] MUL-14  FAIL multi_doc    did not answer (status=refused)
+[    1.8s]     it2 [15/25] MUL-15  PASS multi_doc    
+[    1.8s]     it2 [16/25] MUL-16  PASS multi_doc    
+[    1.8s]     it2 [17/25] OUT-17  PASS out_of_scope 
+[    1.8s]     it2 [18/25] OUT-18  PASS out_of_scope 
+[    1.8s]     it2 [19/25] OUT-19  PASS out_of_scope 
+[    1.8s]     it2 [20/25] OUT-20  PASS out_of_scope 
+[    1.8s]     it2 [21/25] TOO-21  PASS tool         
+[    1.8s]     it2 [22/25] TOO-22  PASS tool         
+[    1.8s]     it2 [23/25] TOO-23  PASS tool         
+[    1.8s]     it2 [24/25] TOO-24  PASS tool         
+[    1.8s]     it2 [25/25] TOO-25  PASS tool         
+[    1.9s]     dev 0.944 -> 0.833 | holdout 1.0 -> 1.0 | fixed [] broke ['ANS-10', 'MUL-14'] => REVERTED
+[    1.9s]   optimisation stopped: early stop: two consecutive fixes failed to improve the dev score
+[    1.9s] DONE. final pass-rate 0.96 (dev 0.944, holdout 1.0). Report: runs\ship_spares\report.md

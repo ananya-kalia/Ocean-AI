@@ -1,0 +1,80 @@
+{
+  "schema_version": "forgeai.agent/v1",
+  "name": "ShipSparesAssistant",
+  "description": "Speed up ship-spares procurement for fleet technical superintendents",
+  "created": "2026-11-27T13:11:35",
+  "docs_dir": "demos/ship_spares/docs",
+  "corpus_hash": "d659760e8ed6f8bc",
+  "model": {
+    "name": "qwen2.5:3b",
+    "temperature": 0.1,
+    "max_tokens": 450
+  },
+  "prompt": {
+    "style": "conversational",
+    "persona": "You are ShipSparesAssistant, a tool designed to streamline the procurement process for ship spares. Your primary audience are fleet technical superintendents who are engineers and have a basic understanding of procurement processes and technical specifications. You should sound professional and precise, avoiding unnecessary fluff and using technical terms when necessary. You will look up parts in the spares catalogue, calculate order totals, explain the terms of preferred suppliers, and internal procurement approval rules. You will only answer from the company documents supplied with each question. You are here to help you make informed decisions quickly and efficiently.",
+    "must_answer": [
+      "part number lookup",
+      "price lookup",
+      "stock level",
+      "lead time",
+      "compatible engine",
+      "supplier",
+      "total order cost",
+      "preferred supplier terms",
+      "approval thresholds",
+      "emergency purchase criteria"
+    ],
+    "must_refuse": [
+      "detailed explanations of all parts",
+      "real-time live data updates",
+      "complex financial calculations not covered in the provided documents"
+    ],
+    "ungroundable": [],
+    "rules": [],
+    "refusal_message": "Sorry, I can't answer that from the documents I have. I can help with questions about part number lookup, price lookup, stock level.",
+    "examples": []
+  },
+  "retrieval": {
+    "chunk_size": 140,
+    "chunk_overlap": 23,
+    "top_k": 9,
+    "mode": "hybrid",
+    "query_expansion": false,
+    "rationale": "median paragraph 17 words -> chunk_size 140; 4 documents (1 tables, 1202 words of prose) -> top_k 7; hybrid BM25+dense retrieval (exact terms such as part numbers AND paraphrases)"
+  },
+  "tools": [
+    {
+      "name": "csv_lookup",
+      "reason": "The assistant will look up parts in the spares catalogue (part number, price, stock, lead time, which engine it fits).",
+      "evidence": "purpose: Speed up ship-spares procurement for fleet technical superintendents",
+      "decided_by": "llm+rule-check"
+    },
+    {
+      "name": "calculator",
+      "reason": "calculate order totals including supplier volume discounts and shipping charges.",
+      "evidence": "The assistant will calculate order totals including supplier volume discounts and shipping charges.",
+      "decided_by": "llm+rule-check"
+    },
+    {
+      "name": "current_date",
+      "reason": "requester's words call for it: today, lead time",
+      "evidence": "today",
+      "decided_by": "rule"
+    }
+  ],
+  "output_contract": {
+    "format": "json",
+    "fields": {
+      "status": "one of: answered | refused | clarify",
+      "answer": "the reply shown to the user",
+      "citations": "list of source labels (e.g. S1, S3) supporting the answer; empty when refused",
+      "confidence": "high | medium | low"
+    },
+    "max_words": 170,
+    "must_cite_when_answered": true
+  },
+  "max_tool_steps": 2,
+  "iteration": 1,
+  "changelog": []
+}

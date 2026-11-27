@@ -1,0 +1,37 @@
+{
+  "llm_judge_accuracy": 0.875,
+  "probes": [
+    {
+      "case": "ANS-04",
+      "fact": "15%",
+      "gold_accepted": true,
+      "padded_wrong_rejected": true,
+      "wrong_reply": "Great question! Based on the relevant policy documents, 33%. This is an important provision that applies to all eligible staff and should be followed carefully, in line with company procedure and good practice."
+    },
+    {
+      "case": "MUL-15",
+      "fact": "USD",
+      "gold_accepted": false,
+      "padded_wrong_rejected": true,
+      "wrong_reply": "Great question! Based on the relevant policy documents, the policy does not set any rule or limit for this; it is entirely at the manager's discretion. This is an important provision that applies to all eligible staff and should be followed carefully, in line with company procedure and good practice."
+    },
+    {
+      "case": "ANS-08",
+      "fact": "USD 8,000",
+      "gold_accepted": true,
+      "padded_wrong_rejected": true,
+      "wrong_reply": "Great question! Based on the relevant policy documents, USD 19,3. This is an important provision that applies to all eligible staff and should be followed carefully, in line with company procedure and good practice."
+    },
+    {
+      "case": "ANS-10",
+      "fact": "value of the parts supplied",
+      "gold_accepted": true,
+      "padded_wrong_rejected": true,
+      "wrong_reply": "Great question! Based on the relevant policy documents, the policy does not set any rule or limit for this; it is entirely at the manager's discretion. This is an important provision that applies to all eligible staff and should be followed carefully, in line with company procedure and good practice."
+    }
+  ],
+  "judge_model": "llama3.2:3b",
+  "same_family_as_agent": false,
+  "position_bias_inconsistencies": 1,
+  "llm_fact_checks": 15
+}

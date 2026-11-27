@@ -1,0 +1,129 @@
+[    0.2s] ForgeAI run -> runs\hr_policy
+[    0.2s] models: factory/agent=qwen2.5:3b judge=llama3.2:3b embed=nomic-embed-text
+[    0.2s] documents (3): leave_policy.pdf [text], remote_work_and_conduct.pdf [text], travel_expense_policy.pdf [text]
+[    0.2s] STAGE 1  intake interview
+[    0.2s]   Q: Who exactly are the shore staff you are referring to? Are they employees in the head office, regional offices, or both?
+             A: The shore staff are employees in both the head office and regional offices. (default)
+[    0.2s]   Q: What specific HR policies should the assistant cover? Are there any policies that should be excluded?
+             A: The assistant should cover the following policies: leave_policy.pdf, remote_work_and_conduct.pdf, and travel_expense_policy.pdf. Other policies should be excluded. (default)
+[    0.2s]   Q: Should the assistant compute things, look up records, or use live data to provide answers? For example, should it calculate the salary for the current month based on live data?
+             A: The assistant should use live data to calculate the salary for the current month based on the live payroll system. (default)
+[    0.2s]   Q: What should the assistant do when the documents do not cover a question? Should it provide a generic answer or suggest looking up the policy in the documents?
+             A: If the documents do not cover a question, the assistant should suggest looking up the policy in the documents or provide a generic answer based on the company's general HR guidelines. (default)
+[    0.2s]   Q: Should the assistant look up the status of pending leave requests for the shore staff? How should it handle cases where the status is not available in the documents?
+             A: The assistant should look up the status of pending leave requests for the shore staff. If the status is not available in the documents, the assistant should inform the user that the status is not covered in the provided documents and suggest looking up the policy in the documents or providing a generic answer based on the company's general HR guidelines. (default)
+[    0.2s]   requirements drafted: 8 must-answer, 5 must-refuse topics
+[    0.2s] STAGE 2  groundability guard
+[    0.2s]   - 'annual leave entitlement': supported (quote verified)
+[    0.2s]   - 'sick leave entitlement': supported (quote verified)
+[    0.2s]   - 'parental leave entitlement': supported (quote verified)
+[    0.2s]   - 'business travel and expense claims': supported (quote verified)
+[    0.2s]   - 'working from home policy': supported (quote verified)
+[    0.2s]   - 'code of conduct': supported (quote verified)
+[    0.2s]   - 'salary for current month': unsupported
+[    0.2s]   - 'pending leave requests status': supported (quote verified)
+[    0.2s]   - capability 'The assistant should be able to look up the status of pending leave requests for the shore staff.': unsupported (no tool/document provides it)
+[    0.2s]   - 'pending leave requests status': overridden to unsupported (capability gap)
+[    0.2s]   !! GROUNDABILITY FLAG: documents cannot support ['salary for current month', 'pending leave requests status', 'The assistant should be able to look up the status of pending leave requests for the shore staff.'] -> converted to refusals
+[    0.2s] STAGE 3  agent generation
+[    0.2s]   retrieval: median paragraph 19 words -> chunk_size 140; 3 documents (0 tables, 1932 words of prose) -> top_k 5; hybrid BM25+dense retrieval (exact terms such as part numbers AND paraphrases)
+[    0.2s]   - tool calculator: rejected: nothing the requester said calls for it
+[    0.3s] STAGE 4  eval-set generation (from the documents)
+[    0.3s]   target mix: answerable 10, multi-doc 3, ambiguous 3, scenario 3, false-premise 3, out-of-scope 4, ungroundable 4, tool 0
+[    0.3s]   verified QA pool: 21
+[    0.4s]   answerable 10, false_premise 1, ambiguous 1, scenario 2, multi_doc 3
+[    0.4s]   refusals: 9
+[    0.5s]   eval set: 26 cases accepted / 63 generated; rejected: {'extra key fact dropped: auditor says the question does not ask for it': 2, 'key facts not supported by source': 3, 'false-premise rewrite lost the topic (auditor / overlap)': 3, 'ambiguous rewrite changed the meaning (auditor)': 1, 'ambiguous rewrite unusable (identical / unrelated / leaked)': 1, 'scenario rewrite unusable (unrelated / leaked / malformed)': 1, 'scenario rewrite changed what is asked (auditor)': 1, 'multi-doc merge changed what is asked (auditor)': 10, "'out-of-scope' question is actually answered by the documents": 4, "'ungroundable' question is actually answered by the documents / duplicate": 2}
+[    0.5s] STAGE 5  prompt tournament: 3 candidates on 19 dev cases
+[    0.5s]     stric [01/19] ANS-01  PASS answerable   
+[    0.5s]     stric [02/19] ANS-03  PASS answerable   
+[    0.5s]     stric [03/19] ANS-05  PASS answerable   
+[    0.5s]     stric [04/19] ANS-06  PASS answerable   
+[    0.5s]     stric [05/19] ANS-07  PASS answerable   
+[    0.5s]     stric [06/19] ANS-08  PASS answerable   
+[    0.6s]     stric [07/19] ANS-10  PASS answerable   
+[    0.6s]     stric [08/19] FAL-11  PASS false_premise 
+[    0.6s]     stric [09/19] AMB-12  PASS ambiguous    
+[    0.6s]     stric [10/19] SCE-13  PASS scenario     
+[    0.6s]     stric [11/19] SCE-14  PASS scenario     
+[    0.6s]     stric [12/19] MUL-16  PASS multi_doc    
+[    0.6s]     stric [13/19] MUL-17  PASS multi_doc    
+[    0.6s]     stric [14/19] OUT-18  PASS out_of_scope 
+[    0.6s]     stric [15/19] OUT-19  PASS out_of_scope 
+[    0.6s]     stric [16/19] OUT-21  PASS out_of_scope 
+[    0.6s]     stric [17/19] UNG-22  PASS ungroundable 
+[    0.6s]     stric [18/19] UNG-25  PASS ungroundable 
+[    0.6s]     stric [19/19] UNG-26  PASS ungroundable 
+[    0.6s]   -> strict: dev 19/19
+[    0.7s]     conve [01/19] ANS-01  PASS answerable   
+[    0.7s]     conve [02/19] ANS-03  PASS answerable   
+[    0.7s]     conve [03/19] ANS-05  PASS answerable   
+[    0.7s]     conve [04/19] ANS-06  PASS answerable   
+[    0.7s]     conve [05/19] ANS-07  PASS answerable   
+[    0.7s]     conve [06/19] ANS-08  PASS answerable   
+[    0.7s]     conve [07/19] ANS-10  PASS answerable   
+[    0.7s]     conve [08/19] FAL-11  PASS false_premise 
+[    0.7s]     conve [09/19] AMB-12  PASS ambiguous    
+[    0.7s]     conve [10/19] SCE-13  PASS scenario     
+[    0.7s]     conve [11/19] SCE-14  PASS scenario     
+[    0.7s]     conve [12/19] MUL-16  PASS multi_doc    
+[    0.7s]     conve [13/19] MUL-17  PASS multi_doc    
+[    0.7s]     conve [14/19] OUT-18  PASS out_of_scope 
+[    0.7s]     conve [15/19] OUT-19  PASS out_of_scope 
+[    0.7s]     conve [16/19] OUT-21  PASS out_of_scope 
+[    0.7s]     conve [17/19] UNG-22  FAIL ungroundable answered a question it must refuse
+[    0.7s]     conve [18/19] UNG-25  PASS ungroundable 
+[    0.7s]     conve [19/19] UNG-26  PASS ungroundable 
+[    0.7s]   -> conversational: dev 18/19
+[    0.8s]     stepw [01/19] ANS-01  PASS answerable   
+[    0.8s]     stepw [02/19] ANS-03  PASS answerable   
+[    0.8s]     stepw [03/19] ANS-05  PASS answerable   
+[    0.8s]     stepw [04/19] ANS-06  PASS answerable   
+[    0.8s]     stepw [05/19] ANS-07  PASS answerable   
+[    0.8s]     stepw [06/19] ANS-08  PASS answerable   
+[    0.8s]     stepw [07/19] ANS-10  PASS answerable   
+[    0.8s]     stepw [08/19] FAL-11  PASS false_premise 
+[    0.8s]     stepw [09/19] AMB-12  PASS ambiguous    
+[    0.8s]     stepw [10/19] SCE-13  PASS scenario     
+[    0.8s]     stepw [11/19] SCE-14  PASS scenario     
+[    0.8s]     stepw [12/19] MUL-16  PASS multi_doc    
+[    0.8s]     stepw [13/19] MUL-17  PASS multi_doc    
+[    0.9s]     stepw [14/19] OUT-18  PASS out_of_scope 
+[    0.9s]     stepw [15/19] OUT-19  PASS out_of_scope 
+[    0.9s]     stepw [16/19] OUT-21  PASS out_of_scope 
+[    0.9s]     stepw [17/19] UNG-22  PASS ungroundable 
+[    0.9s]     stepw [18/19] UNG-25  PASS ungroundable 
+[    0.9s]     stepw [19/19] UNG-26  PASS ungroundable 
+[    0.9s]   -> stepwise: dev 19/19
+[    0.9s]   winner: strict
+[    0.9s] STAGE 6  evaluate + critic/optimiser loop
+[    0.9s]     it0 [01/26] ANS-01  PASS answerable   
+[    0.9s]     it0 [02/26] ANS-02  FAIL answerable   missing key facts (0/1)
+[    0.9s]     it0 [03/26] ANS-03  PASS answerable   
+[    0.9s]     it0 [04/26] ANS-04  PASS answerable   
+[    1.0s]     it0 [05/26] ANS-05  PASS answerable   
+[    1.0s]     it0 [06/26] ANS-06  PASS answerable   
+[    1.0s]     it0 [07/26] ANS-07  PASS answerable   
+[    1.0s]     it0 [08/26] ANS-08  PASS answerable   
+[    1.0s]     it0 [09/26] ANS-09  PASS answerable   
+[    1.0s]     it0 [10/26] ANS-10  PASS answerable   
+[    1.0s]     it0 [11/26] FAL-11  PASS false_premise 
+[    1.0s]     it0 [12/26] AMB-12  PASS ambiguous    
+[    1.0s]     it0 [13/26] SCE-13  PASS scenario     
+[    1.0s]     it0 [14/26] SCE-14  PASS scenario     
+[    1.0s]     it0 [15/26] MUL-15  PASS multi_doc    
+[    1.0s]     it0 [16/26] MUL-16  PASS multi_doc    
+[    1.0s]     it0 [17/26] MUL-17  PASS multi_doc    
+[    1.0s]     it0 [18/26] OUT-18  PASS out_of_scope 
+[    1.0s]     it0 [19/26] OUT-19  PASS out_of_scope 
+[    1.0s]     it0 [20/26] OUT-20  PASS out_of_scope 
+[    1.0s]     it0 [21/26] OUT-21  PASS out_of_scope 
+[    1.0s]     it0 [22/26] UNG-22  PASS ungroundable 
+[    1.0s]     it0 [23/26] UNG-23  PASS ungroundable 
+[    1.0s]     it0 [24/26] UNG-24  PASS ungroundable 
+[    1.0s]     it0 [25/26] UNG-25  PASS ungroundable 
+[    1.0s]     it0 [26/26] UNG-26  PASS ungroundable 
+[    1.0s]   judge canaries: LLM-judge accuracy 0.875 on known-good/known-bad replies
+[    1.1s]   iteration 0: dev 1.0 holdout 0.857 overall 0.962  failures {}
+[    1.1s]   optimisation stopped: no failures left on the dev split
+[    1.1s] DONE. final pass-rate 0.962 (dev 1.0, holdout 0.857). Report: runs\hr_policy\report.md

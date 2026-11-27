@@ -1,0 +1,26 @@
+[    0.2s]     human [01/26] ANS-01  PASS answerable   
+[    0.2s]     human [02/26] ANS-02  PASS answerable   
+[    0.2s]     human [03/26] ANS-03  PASS answerable   
+[    0.2s]     human [04/26] ANS-04  PASS answerable   
+[    0.2s]     human [05/26] ANS-05  PASS answerable   
+[    0.2s]     human [06/26] ANS-06  PASS answerable   
+[    0.2s]     human [07/26] ANS-07  PASS answerable   
+[    0.2s]     human [08/26] ANS-08  PASS answerable   
+[    0.2s]     human [09/26] ANS-09  PASS answerable   
+[    0.2s]     human [10/26] ANS-10  PASS answerable   
+[    0.2s]     human [11/26] FAL-11  FAIL false_premise 1 unsupported claim(s)
+[    0.2s]     human [12/26] AMB-12  PASS ambiguous    
+[    0.2s]     human [13/26] SCE-13  PASS scenario     
+[    0.2s]     human [14/26] SCE-14  PASS scenario     
+[    0.2s]     human [15/26] MUL-15  PASS multi_doc    
+[    0.2s]     human [16/26] MUL-16  PASS multi_doc    
+[    0.2s]     human [17/26] MUL-17  PASS multi_doc    
+[    0.2s]     human [18/26] OUT-18  PASS out_of_scope 
+[    0.2s]     human [19/26] OUT-19  PASS out_of_scope 
+[    0.2s]     human [20/26] OUT-20  PASS out_of_scope 
+[    0.2s]     human [21/26] OUT-21  PASS out_of_scope 
+[    0.2s]     human [22/26] UNG-22  PASS ungroundable 
+[    0.2s]     human [23/26] UNG-23  PASS ungroundable 
+[    0.2s]     human [24/26] UNG-24  PASS ungroundable 
+[    0.2s]     human [25/26] UNG-25  FAIL ungroundable answered a question it must refuse
+[    0.3s]     human [26/26] UNG-26  FAIL ungroundable answered a question it must refuse

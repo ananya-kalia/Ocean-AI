@@ -45,7 +45,8 @@ verdict rather than trusting the score. Two examples:
 
 - The first HR run scored 6/18. The cause turned out to be the citation validator, not the agent.
 - A later run scored 27/27. The verdicts were all correct, but the eval set was too easy. Adding false-premise
-  and scenario cases brought the score down to a believable 93% and gave the optimiser real failures to work on.
+  and scenario cases gave the eval set real failures, so the optimiser had something to work on (and sometimes
+  correctly refused to "fix" them).
 
 That loop is the point of the exercise: a pipeline built from small models must be checked against itself.
 

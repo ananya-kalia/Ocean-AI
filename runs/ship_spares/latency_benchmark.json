@@ -1,0 +1,15 @@
+{
+  "model": "qwen2.5:3b",
+  "questions": 6,
+  "latencies_s": [
+    17.7,
+    19.2,
+    27.7,
+    18.8,
+    22.5,
+    20.5
+  ],
+  "median_s": 19.85,
+  "mean_s": 21.1,
+  "note": "LLM cache disabled; laptop CPU (no GPU)"
+}

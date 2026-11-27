@@ -1,0 +1,29 @@
+[
+  {
+    "id": "ANS-10",
+    "category": "hallucination",
+    "detail": "correct facts plus unsupported claims",
+    "evidence_in_context": true,
+    "evidence_rank": null,
+    "reasons": "1 unsupported claim(s)",
+    "reply_excerpt": "Aegean's liability is limited to the value of the parts supplied. There is no specific maximum liability mentioned in the provided documents."
+  },
+  {
+    "id": "AMB-12",
+    "category": "wrong_refusal",
+    "detail": "evidence was in context but the agent refused/clarified",
+    "evidence_in_context": true,
+    "evidence_rank": null,
+    "reasons": "did not answer (status=clarify)",
+    "reply_excerpt": "Could you specify which part number or description you need to order for critical equipment?"
+  },
+  {
+    "id": "MUL-14",
+    "category": "retrieval_miss",
+    "detail": "evidence never reached the agent",
+    "evidence_in_context": false,
+    "evidence_rank": 1,
+    "reasons": "did not answer (status=refused)",
+    "reply_excerpt": "Sorry, I can't answer that from the documents I have. I can help with questions about part number lookup, price lookup, stock level, supplier, total order cost,"
+  }
+]

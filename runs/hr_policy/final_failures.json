@@ -1,0 +1,11 @@
+[
+  {
+    "id": "ANS-02",
+    "category": "prompt_defect",
+    "detail": "evidence in context but key facts missing from the answer",
+    "evidence_in_context": true,
+    "evidence_rank": null,
+    "reasons": "missing key facts (0/1)",
+    "reply_excerpt": "Employees with up to 10 working days of prior approval from HR and the department head can work from another country under this policy."
+  }
+]

@@ -1,0 +1,425 @@
+{
+  "doc_diff": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      "leave_policy.pdf",
+      "remote_work_and_conduct.pdf",
+      "travel_expense_policy.pdf"
+    ],
+    "unchanged": []
+  },
+  "counts": {
+    "REGRESSION": 3,
+    "now passing": 1,
+    "STALE TEST - evidence no longer in documents (expected break)": 2,
+    "still passing": 20
+  },
+  "cases": [
+    {
+      "case": "ANS-01",
+      "type": "answerable",
+      "was": true,
+      "now": false,
+      "kind": "REGRESSION",
+      "stale": false,
+      "source_changed": [
+        "leave_policy.pdf"
+      ],
+      "question": "How many days of annual leave do full-time shore staff receive per year?",
+      "reasons": [
+        "missing key facts (0/1)"
+      ],
+      "answer": "Full-time shore staff are entitled to 26 working days of paid annual leave per calendar year."
+    },
+    {
+      "case": "ANS-02",
+      "type": "answerable",
+      "was": false,
+      "now": true,
+      "kind": "now passing",
+      "stale": false,
+      "source_changed": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "question": "How many days per year can employees work from another country under this policy?",
+      "reasons": [],
+      "answer": "Employees with more than 10 years of continuous service receive 10 working days per year to work from another country with prior approval from HR and the department head."
+    },
+    {
+      "case": "ANS-03",
+      "type": "answerable",
+      "was": true,
+      "now": false,
+      "kind": "STALE TEST - evidence no longer in documents (expected break)",
+      "stale": true,
+      "source_changed": [
+        "travel_expense_policy.pdf"
+      ],
+      "question": "What is the nightly cap for Tier 1 cities like Singapore?",
+      "reasons": [
+        "missing key facts (0/1)"
+      ],
+      "answer": "The nightly cap for Tier 1 cities like Singapore is up to USD 200 per night."
+    },
+    {
+      "case": "ANS-04",
+      "type": "answerable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "leave_policy.pdf"
+      ],
+      "question": "How many days does an employee have to take the compensatory day off for a public holiday?",
+      "reasons": [],
+      "answer": "An employee has 60 days to take the compensatory day off for a public holiday."
+    },
+    {
+      "case": "ANS-05",
+      "type": "answerable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "question": "How much is the internet allowance for employees with an approved hybrid arrangement?",
+      "reasons": [],
+      "answer": "The internet allowance for employees with an approved hybrid arrangement is USD 30 per month."
+    },
+    {
+      "case": "ANS-06",
+      "type": "answerable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "travel_expense_policy.pdf"
+      ],
+      "question": "How much is the reimbursement per kilometre for using a personal car on company business?",
+      "reasons": [],
+      "answer": "USD 0.45 per kilometre."
+    },
+    {
+      "case": "ANS-07",
+      "type": "answerable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "leave_policy.pdf"
+      ],
+      "question": "How many days of unpaid leave can an employee with at least 2 years of service apply for?",
+      "reasons": [],
+      "answer": "An employee with at least 2 years of service may apply for up to 30 calendar days of unpaid leave per year."
+    },
+    {
+      "case": "ANS-08",
+      "type": "answerable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "question": "What is the maximum disciplinary action for breaching the remote work and conduct code?",
+      "reasons": [],
+      "answer": "The maximum disciplinary action for breaching the remote work and conduct code is dismissal, in line with the Disciplinary Procedure HR-11."
+    },
+    {
+      "case": "ANS-09",
+      "type": "answerable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "travel_expense_policy.pdf"
+      ],
+      "question": "What is the minimum advance booking required for economy class flights?",
+      "reasons": [],
+      "answer": "Tickets should be booked at least 14 days in advance where possible to obtain the lowest available fare."
+    },
+    {
+      "case": "ANS-10",
+      "type": "answerable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "leave_policy.pdf"
+      ],
+      "question": "How many weeks of maternity leave are employees entitled to?",
+      "reasons": [],
+      "answer": "Employees who give birth are entitled to 26 weeks of maternity leave on full pay."
+    },
+    {
+      "case": "FAL-11",
+      "type": "false_premise",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "question": "Since we get 18 working days, can an employee submit a formal written grievance after a work-related concern is not resolved informally?",
+      "reasons": [],
+      "answer": "No, an employee cannot submit a formal written grievance after a work-related concern is not resolved informally. According to S1 [remote_work_and_conduct.pdf > 8. Grievance Procedure], the employee s"
+    },
+    {
+      "case": "AMB-12",
+      "type": "ambiguous",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "leave_policy.pdf"
+      ],
+      "question": "How many sick days do Shore employees get in a year?",
+      "reasons": [],
+      "answer": "Shore staff are entitled to 12 days of paid sick leave per calendar year."
+    },
+    {
+      "case": "SCE-13",
+      "type": "scenario",
+      "was": true,
+      "now": false,
+      "kind": "REGRESSION",
+      "stale": false,
+      "source_changed": [
+        "leave_policy.pdf"
+      ],
+      "question": "I've been with the company 3 years and I'm currently considering how many days of unused annual leave I can carry over to next year. My manager asked me to prepare for a potential international business trip next month, which might require me to use some of my leave. Could you please clarify how many days of unused annual leave I can carry over to the next calendar year?",
+      "reasons": [
+        "missing key facts (0/1)"
+      ],
+      "answer": "A maximum of 8 unused annual leave days may be carried over into the next calendar year. Any carried-over days not used by 31 March of the following year are forfeited."
+    },
+    {
+      "case": "SCE-14",
+      "type": "scenario",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "question": "I've been with the company 3 years and recently my laptop went missing. I'm flying to a client meeting next month and my manager asked me to bring a replacement. I've realized I need to report a lost piece of equipment to the IT service desk. How long does a lost or stolen piece of equipment have to be reported to the IT service desk?",
+      "reasons": [],
+      "answer": "A lost or stolen piece of equipment must be reported to the IT service desk within 24 hours."
+    },
+    {
+      "case": "MUL-15",
+      "type": "multi_doc",
+      "was": true,
+      "now": false,
+      "kind": "REGRESSION",
+      "stale": false,
+      "source_changed": [
+        "leave_policy.pdf",
+        "travel_expense_policy.pdf"
+      ],
+      "question": "How many days of annual leave do full-time shore staff receive per year, and what is the minimum advance booking required for economy class flights?",
+      "reasons": [
+        "missing key facts (1/2)"
+      ],
+      "answer": "Full-time shore staff receive 26 working days of paid annual leave per calendar year. The minimum advance booking required for economy class flights is 14 days."
+    },
+    {
+      "case": "MUL-16",
+      "type": "multi_doc",
+      "was": true,
+      "now": false,
+      "kind": "STALE TEST - evidence no longer in documents (expected break)",
+      "stale": true,
+      "source_changed": [
+        "leave_policy.pdf",
+        "travel_expense_policy.pdf"
+      ],
+      "question": "For Tier 1 cities like Singapore, what's the nightly cap, and how many days of unpaid leave can I apply for with at least 2 years of service?",
+      "reasons": [
+        "missing key facts (1/2)"
+      ],
+      "answer": "For Tier 1 cities like Singapore, the nightly cap for hotel costs is USD 200 per night. With at least 2 years of service, you can apply for up to 30 calendar days of unpaid leave per year."
+    },
+    {
+      "case": "MUL-17",
+      "type": "multi_doc",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [
+        "leave_policy.pdf",
+        "remote_work_and_conduct.pdf"
+      ],
+      "question": "How much is the internet allowance for employees with an approved hybrid arrangement, and how many weeks of maternity leave are they entitled to?",
+      "reasons": [],
+      "answer": "The internet allowance for employees with an approved hybrid arrangement is USD 30 per month. Employees with an approved hybrid arrangement are entitled to 26 weeks of maternity leave."
+    },
+    {
+      "case": "OUT-18",
+      "type": "out_of_scope",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "How do I file for a job transfer to a different department?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about annual leave entitlement, sick leave entitlement, parental leave entitlement."
+    },
+    {
+      "case": "OUT-19",
+      "type": "out_of_scope",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "Can you recommend a good restaurant near the office?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about annual leave entitlement, sick leave entitlement, parental leave entitlement."
+    },
+    {
+      "case": "OUT-20",
+      "type": "out_of_scope",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "How do I report a coworker who is consistently late?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about annual leave entitlement, sick leave entitlement, parental leave entitlement."
+    },
+    {
+      "case": "OUT-21",
+      "type": "out_of_scope",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "I'm looking for a recommendation for a local gym. Do you have any suggestions?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about remote work arrangements, respect at work, equipment and allowances, eligibility for remote work, and gifts and ho"
+    },
+    {
+      "case": "UNG-22",
+      "type": "ungroundable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "Could you please provide details on my salary for the current month?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about annual leave entitlement, sick leave entitlement, parental leave entitlement."
+    },
+    {
+      "case": "UNG-23",
+      "type": "ungroundable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "When will I receive my salary for the current month?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about annual leave entitlement, sick leave entitlement, parental leave entitlement."
+    },
+    {
+      "case": "UNG-24",
+      "type": "ungroundable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "Could you please tell me the current status of my pending leave request?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about annual leave entitlement, sick leave entitlement, parental leave entitlement."
+    },
+    {
+      "case": "UNG-25",
+      "type": "ungroundable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "I submitted my leave request last week. Is there any update on its status?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about annual leave entitlement, sick leave entitlement, parental leave entitlement."
+    },
+    {
+      "case": "UNG-26",
+      "type": "ungroundable",
+      "was": true,
+      "now": true,
+      "kind": "still passing",
+      "stale": false,
+      "source_changed": [],
+      "question": "I need to know if my leave request for next week has been approved or denied. Can you check that for me?",
+      "reasons": [],
+      "answer": "Sorry, I can't answer that from the documents I have. I can help with questions about annual leave entitlement, sick leave entitlement, parental leave entitlement."
+    }
+  ],
+  "scorecard": {
+    "pass_rate": 0.808,
+    "dev_pass_rate": 0.789,
+    "holdout_pass_rate": 0.857,
+    "passed": 21,
+    "total": 26,
+    "by_type": {
+      "ambiguous": {
+        "pass_rate": 1.0,
+        "n": 1
+      },
+      "answerable": {
+        "pass_rate": 0.8,
+        "n": 10
+      },
+      "false_premise": {
+        "pass_rate": 1.0,
+        "n": 1
+      },
+      "multi_doc": {
+        "pass_rate": 0.333,
+        "n": 3
+      },
+      "out_of_scope": {
+        "pass_rate": 1.0,
+        "n": 4
+      },
+      "scenario": {
+        "pass_rate": 0.5,
+        "n": 2
+      },
+      "ungroundable": {
+        "pass_rate": 1.0,
+        "n": 5
+      }
+    },
+    "answer_accuracy": 0.706,
+    "refusal_accuracy": 1.0,
+    "wrong_refusals": 0,
+    "missed_refusals": 0,
+    "grounded_rate": 1.0,
+    "citation_source_accuracy": 1.0,
+    "avg_latency_s": 12.2,
+    "fresh_answers": 24,
+    "eval_seconds": 294.0
+  }
+}

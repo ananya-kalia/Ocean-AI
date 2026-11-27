@@ -1,0 +1,11 @@
+[
+  {
+    "id": "AMB-12",
+    "category": "retrieval_miss",
+    "detail": "evidence never reached the agent",
+    "evidence_in_context": false,
+    "evidence_rank": 8,
+    "reasons": "did not answer (status=clarify)",
+    "reply_excerpt": "Could you please specify which part number or description you need to order? I can help with part number lookup, price lookup, stock level, and other relevant i"
+  }
+]

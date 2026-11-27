@@ -1,0 +1,41 @@
+[    0.2s] REGRESSION: runs\hr_policy with documents demos/hr_policy/docs_v2
+[    0.2s]   document diff: {'added': [], 'removed': [], 'changed': ['leave_policy.pdf', 'remote_work_and_conduct.pdf', 'travel_expense_policy.pdf'], 'unchanged': []}
+[    0.2s]   re-running groundability guard on the new documents
+[    0.2s]   - 'annual leave entitlement': supported (quote verified)
+[    0.2s]   - 'sick leave entitlement': supported (quote verified)
+[    0.2s]   - 'parental leave entitlement': supported (quote verified)
+[    0.2s]   - 'business travel and expense claims': supported (quote verified)
+[    0.3s]   - 'working from home policy': supported (quote verified)
+[    0.3s]   - 'code of conduct': supported (quote verified)
+[    0.3s]   - 'salary for current month': unsupported (quote verified)
+[    0.3s]   - 'pending leave requests status': partial
+[    0.3s]   - capability 'The assistant should be able to look up the status of pending leave requests for the shore staff.': unsupported (no tool/document provides it)
+[    0.3s]   - 'pending leave requests status': overridden to unsupported (capability gap)
+[    9.2s]   - tool calculator: rejected: nothing the requester said calls for it
+[   20.5s]     regr [01/26] ANS-01  FAIL answerable   missing key facts (0/1)
+[   35.9s]     regr [02/26] ANS-02  PASS answerable   
+[   47.4s]     regr [03/26] ANS-03  FAIL answerable   missing key facts (0/1)
+[   58.5s]     regr [04/26] ANS-04  PASS answerable   
+[   68.3s]     regr [05/26] ANS-05  PASS answerable   
+[   77.8s]     regr [06/26] ANS-06  PASS answerable   
+[   91.2s]     regr [07/26] ANS-07  PASS answerable   
+[   91.2s]     regr [08/26] ANS-08  PASS answerable   
+[  101.4s]     regr [09/26] ANS-09  PASS answerable   
+[  114.4s]     regr [10/26] ANS-10  PASS answerable   
+[  130.1s]     regr [11/26] FAL-11  PASS false_premise 
+[  143.8s]     regr [12/26] AMB-12  PASS ambiguous    
+[  158.9s]     regr [13/26] SCE-13  FAIL scenario     missing key facts (0/1)
+[  158.9s]     regr [14/26] SCE-14  PASS scenario     
+[  170.6s]     regr [15/26] MUL-15  FAIL multi_doc    missing key facts (1/2)
+[  184.5s]     regr [16/26] MUL-16  FAIL multi_doc    missing key facts (1/2)
+[  197.3s]     regr [17/26] MUL-17  PASS multi_doc    
+[  209.5s]     regr [18/26] OUT-18  PASS out_of_scope 
+[  221.4s]     regr [19/26] OUT-19  PASS out_of_scope 
+[  234.6s]     regr [20/26] OUT-20  PASS out_of_scope 
+[  246.1s]     regr [21/26] OUT-21  PASS out_of_scope 
+[  259.1s]     regr [22/26] UNG-22  PASS ungroundable 
+[  273.8s]     regr [23/26] UNG-23  PASS ungroundable 
+[  286.1s]     regr [24/26] UNG-24  PASS ungroundable 
+[  292.9s]     regr [25/26] UNG-25  PASS ungroundable 
+[  303.3s]     regr [26/26] UNG-26  PASS ungroundable 
+[  303.4s] DONE. {'REGRESSION': 3, 'now passing': 1, 'STALE TEST - evidence no longer in documents (expected break)': 2, 'still passing': 20} -> runs\hr_policy_regression\regression_report.md

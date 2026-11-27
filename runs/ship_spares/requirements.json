@@ -1,0 +1,184 @@
+{
+  "agent_name": "ShipSparesAssistant",
+  "purpose": "Speed up ship-spares procurement for fleet technical superintendents",
+  "scope": "The assistant will look up parts in the spares catalogue, calculate order totals, explain the terms of preferred suppliers, and internal procurement approval rules.",
+  "audience": "Fleet technical superintendents who are engineers and have a basic understanding of procurement processes and technical specifications",
+  "tone": "Professional and precise, avoiding unnecessary fluff and using technical terms when necessary",
+  "must_answer_topics": [
+    "part number lookup",
+    "price lookup",
+    "stock level",
+    "lead time",
+    "compatible engine",
+    "supplier",
+    "total order cost",
+    "preferred supplier terms",
+    "approval thresholds",
+    "emergency purchase criteria"
+  ],
+  "must_refuse_topics": [
+    "detailed explanations of all parts",
+    "real-time live data updates",
+    "complex financial calculations not covered in the provided documents"
+  ],
+  "out_of_scope_examples": [
+    "Detailed explanations of all parts",
+    "Real-time live data updates",
+    "Complex financial calculations not covered in the provided documents"
+  ],
+  "assumptions": [
+    "The assistant will use live data for real-time updates if available, and provide default answers when the documents do not cover a question.",
+    "dropped capability 'The assistant should compute things, look up records, and use live data as specified in the brief.': not requested in the brief"
+  ],
+  "needs": [],
+  "groundability": [
+    {
+      "topic": "part number lookup",
+      "status": "supported",
+      "evidence_docs": [],
+      "evidence_quote": "[spares_catalogue.csv | row 24] part_no: PMP-4208 | description: Crosshead bearing shell | category: Bearings | compatible_engine: MAN B&W 6S50MC-C | supplier: Poseidon Marine Parts | unit_price_usd: 5607.72 | stock_qty: 3 | lead_time_days: 5 | min_order_qty: 1 | class_critical: yes",
+      "note": "The evidence_quote provides a concrete example of a part number (PMP-4208) and its associated details, which can be used to answer typical questions on the topic of 'part number lookup'. | answerable with tool(s): csv_lookup",
+      "verified_quote": true
+    },
+    {
+      "topic": "price lookup",
+      "status": "supported",
+      "evidence_docs": [
+        "spares_catalogue.csv",
+        "spares_catalogue.csv",
+        "spares_catalogue.csv",
+        "spares_catalogue.csv"
+      ],
+      "evidence_quote": "unit_price_usd: 259.14 | stock_qty: 40 | lead_time_days: 14 | min_order_qty: 2 | class_critical: no",
+      "note": "The evidence_quote provides a unit price and other relevant details for a part, which is directly relevant to the 'price lookup' topic. | answerable with tool(s): csv_lookup",
+      "verified_quote": true
+    },
+    {
+      "topic": "stock level",
+      "status": "supported",
+      "evidence_docs": [],
+      "evidence_quote": "[spares_catalogue.csv | row 24] part_no: PMP-4208 | description: Crosshead bearing shell | category: Bearings | compatible_engine: MAN B&W 6S50MC-C | supplier: Poseidon Marine Parts | unit_price_usd: 5607.72 | stock_qty: 3 | lead_time_days: 5 | min_order_qty: 1 | class_critical: yes",
+      "note": "The evidence_quote provides information about the stock quantity (3) and criticality (yes) for the PMP-4208 part. | answerable with tool(s): csv_lookup",
+      "verified_quote": true
+    },
+    {
+      "topic": "lead time",
+      "status": "partial",
+      "evidence_docs": [
+        "procurement_policy.pdf",
+        "supplier_terms_poseidon.pdf",
+        "spares_catalogue.csv"
+      ],
+      "evidence_quote": "[procurement_policy.pdf > 7.2] When ordering, superintendents must check the supplier lead time against the vessel schedule. If the lead time means a part cannot arrive before the vessel leaves the delivery port, another delivery port or express shipping must be arranged.",
+      "note": "The evidence_quote is taken from the 'procurement_policy.pdf' document. The other documents 'supplier_terms_poseidon.pdf' and 'spares_catalogue.csv' touch on lead time but do not provide concrete information about it. | downgraded: evidence quote not found verbatim in documents | answerable with tool(s): current_date",
+      "verified_quote": false
+    },
+    {
+      "topic": "compatible engine",
+      "status": "supported",
+      "evidence_docs": [],
+      "evidence_quote": "[spares_catalogue.csv | row 4] compatible_engine: Wartsila 6L32",
+      "note": "The passages provide information about engines compatible with parts, but do not cover all aspects of the topic such as a comprehensive list of compatible engines or detailed information about each engine.",
+      "verified_quote": true
+    },
+    {
+      "topic": "supplier",
+      "status": "supported",
+      "evidence_docs": [
+        "procurement_policy.pdf",
+        "supplier_terms_poseidon.pdf",
+        "supplier_terms_aegean.pdf"
+      ],
+      "evidence_quote": "[procurement_policy.pdf > 4. Preferred Suppliers] 4.1 Poseidon Marine Parts and Aegean Engine Supply are the preferred suppliers for main engine and auxiliary engine spares.",
+      "note": "The evidence_quote provides information about the preferred suppliers for main engine and auxiliary engine spares, which is relevant to the topic of suppliers.",
+      "verified_quote": true
+    },
+    {
+      "topic": "total order cost",
+      "status": "supported",
+      "evidence_docs": [
+        "procurement_policy.pdf",
+        "supplier_terms_aegean.pdf",
+        "supplier_terms_poseidon.pdf",
+        "supplier_terms_aegean.pdf",
+        "supplier_terms_aegean.pdf"
+      ],
+      "evidence_quote": "[procurement_policy.pdf > 3. Approval Thresholds] 3.1 Approval depends on the total order value including shipping and surcharges, after discounts. 3.2 Orders up to USD 1,000 may be approved by the technical superintendent. 3.3 Orders above USD 1,000 and up to USD 10,000 require approval from the technical manager. 3.4 Orders above USD 10,000 require approval from the fleet director. 3.5 For orders above USD 10,000, at least three competing quotations must be obtained and attached to the requisition, unless the part is available only from the original equipment manufacturer (OEM).",
+      "note": "The evidence_quote comes from multiple documents, but it covers the total order cost approval thresholds and related costs such as shipping and surcharges, which are crucial for answering typical questions on this topic. | answerable with tool(s): calculator",
+      "verified_quote": true
+    },
+    {
+      "topic": "preferred supplier terms",
+      "status": "supported",
+      "evidence_docs": [
+        "procurement_policy.pdf",
+        "supplier_terms_poseidon.pdf",
+        "supplier_terms_aegean.pdf",
+        "supplier_terms_poseidon.pdf"
+      ],
+      "evidence_quote": "[procurement_policy.pdf > 4. Preferred Suppliers] 4.1 Poseidon Marine Parts and Aegean Engine Supply are the preferred suppliers for main engine and auxiliary engine spares.",
+      "note": "The evidence_quote provides the names of the preferred suppliers and their areas of supply, which is crucial information for answering typical questions about the topic.",
+      "verified_quote": true
+    },
+    {
+      "topic": "approval thresholds",
+      "status": "supported",
+      "evidence_docs": [
+        "procurement_policy.pdf"
+      ],
+      "evidence_quote": "[procurement_policy.pdf > 3. Approval Thresholds]",
+      "note": "The evidence_quote provides detailed information about the approval thresholds, including specific order value ranges and approvers for different order values.",
+      "verified_quote": true
+    },
+    {
+      "topic": "emergency purchase criteria",
+      "status": "supported",
+      "evidence_docs": [
+        "procurement_policy.pdf"
+      ],
+      "evidence_quote": "[procurement_policy.pdf > 5. Emergency Procurement] 5.1 An emergency purchase is one needed to restore seaworthiness, safety or class compliance, or to avoid off-hire. 5.2 In an emergency, the technical superintendent may place an order of up to USD 25,000 with verbal approval from the technical manager. The written approval must follow within 2 working days. 5.3 The requirement for three quotations is waived for emergency purchases, but the reason must be recorded on the requisition.",
+      "note": "",
+      "verified_quote": true
+    }
+  ],
+  "ungroundable_topics": [],
+  "groundability_flagged": false,
+  "interview": [
+    {
+      "question": "Who exactly are the users of this AI assistant and what do they already know?",
+      "why": "Understanding the users' background and knowledge can significantly impact the assistant's design and functionality.",
+      "default": "The users are fleet technical superintendents who are engineers and have a basic understanding of procurement processes and technical specifications.",
+      "answer": "The users are fleet technical superintendents who are engineers and have a basic understanding of procurement processes and technical specifications.",
+      "answered_by": "default"
+    },
+    {
+      "question": "Which topics must be covered and which must be refused in the assistant's functionality?",
+      "why": "Clarifying the scope of the assistant's capabilities will help in designing a more focused and efficient system.",
+      "default": "The topics that must be covered are: looking up parts in the spares catalogue, calculating order totals, explaining the terms of preferred suppliers, and internal procurement approval rules. The topics that must be refused are: detailed explanations of all parts, real-time live data updates, and complex financial calculations not covered in the provided documents.",
+      "answer": "The topics that must be covered are: looking up parts in the spares catalogue, calculating order totals, explaining the terms of preferred suppliers, and internal procurement approval rules. The topics that must be refused are: detailed explanations of all parts, real-time live data updates, and complex financial calculations not covered in the provided documents.",
+      "answered_by": "default"
+    },
+    {
+      "question": "What is the tone, length, and language of the assistant's answers?",
+      "why": "The tone, length, and language of the answers can affect the user experience and the assistant's effectiveness.",
+      "default": "The tone should be professional and precise. The answers should be concise and to the point, avoiding unnecessary fluff. The language should be clear and use technical terms when necessary.",
+      "answer": "The tone should be professional and precise. The answers should be concise and to the point, avoiding unnecessary fluff. The language should be clear and use technical terms when necessary.",
+      "answered_by": "default"
+    },
+    {
+      "question": "Should the assistant compute things, look up records, or use live data?",
+      "why": "Determining the assistant's interaction methods will impact its design and performance.",
+      "default": "The assistant should look up records from the provided documents (procurement_policy.pdf, spares_catalogue.csv, supplier_terms_aegean.pdf, supplier_terms_poseidon.pdf) and use live data for real-time updates if available.",
+      "answer": "The assistant should look up records from the provided documents (procurement_policy.pdf, spares_catalogue.csv, supplier_terms_aegean.pdf, supplier_terms_poseidon.pdf) and use live data for real-time updates if available.",
+      "answered_by": "default"
+    },
+    {
+      "question": "What should the assistant do when the documents do not cover a question?",
+      "why": "Handling questions not covered by the provided documents is crucial for the assistant's functionality.",
+      "default": "When the documents do not cover a question, the assistant should provide a default answer based on the available information and the safest, most conservative reasonable default consistent with the brief.",
+      "answer": "When the documents do not cover a question, the assistant should provide a default answer based on the available information and the safest, most conservative reasonable default consistent with the brief.",
+      "answered_by": "default"
+    }
+  ],
+  "approved_by": "auto-approved (unattended mode)"
+}

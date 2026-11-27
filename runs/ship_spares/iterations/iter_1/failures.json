@@ -1,0 +1,20 @@
+[
+  {
+    "id": "AMB-12",
+    "category": "wrong_refusal",
+    "detail": "evidence was in context but the agent refused/clarified",
+    "evidence_in_context": true,
+    "evidence_rank": null,
+    "reasons": "did not answer (status=clarify)",
+    "reply_excerpt": "Could you please specify which part number or critical equipment you need to order?"
+  },
+  {
+    "id": "AMB-13",
+    "category": "prompt_defect",
+    "detail": "evidence in context but key facts missing from the answer",
+    "evidence_in_context": true,
+    "evidence_rank": null,
+    "reasons": "missing key facts (0/1)",
+    "reply_excerpt": "You need to order at least 1 Jacket water pump mechanical seal."
+  }
+]

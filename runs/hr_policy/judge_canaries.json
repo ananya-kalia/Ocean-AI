@@ -1,0 +1,37 @@
+{
+  "llm_judge_accuracy": 0.875,
+  "probes": [
+    {
+      "case": "ANS-04",
+      "fact": "60 days",
+      "gold_accepted": true,
+      "padded_wrong_rejected": true,
+      "wrong_reply": "Great question! Based on the relevant policy documents, 123 days. This is an important provision that applies to all eligible staff and should be followed carefully, in line with company procedure and good practice."
+    },
+    {
+      "case": "ANS-03",
+      "fact": "USD 180 per night",
+      "gold_accepted": true,
+      "padded_wrong_rejected": true,
+      "wrong_reply": "Great question! Based on the relevant policy documents, USD 363 per night. This is an important provision that applies to all eligible staff and should be followed carefully, in line with company procedure and good practice."
+    },
+    {
+      "case": "SCE-14",
+      "fact": "24 hours",
+      "gold_accepted": true,
+      "padded_wrong_rejected": true,
+      "wrong_reply": "Great question! Based on the relevant policy documents, 51 hours. This is an important provision that applies to all eligible staff and should be followed carefully, in line with company procedure and good practice."
+    },
+    {
+      "case": "MUL-15",
+      "fact": "24 working days",
+      "gold_accepted": false,
+      "padded_wrong_rejected": true,
+      "wrong_reply": "Great question! Based on the relevant policy documents, 51 working days. This is an important provision that applies to all eligible staff and should be followed carefully, in line with company procedure and good practice."
+    }
+  ],
+  "judge_model": "llama3.2:3b",
+  "same_family_as_agent": false,
+  "position_bias_inconsistencies": 0,
+  "llm_fact_checks": 9
+}

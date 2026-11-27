@@ -1,0 +1,802 @@
+{
+  "factory_pass_rate": 0.9615384615384616,
+  "other_pass_rate": 0.885,
+  "scorecard": {
+    "pass_rate": 0.885,
+    "dev_pass_rate": 0.842,
+    "holdout_pass_rate": 1.0,
+    "passed": 23,
+    "total": 26,
+    "by_type": {
+      "ambiguous": {
+        "pass_rate": 1.0,
+        "n": 1
+      },
+      "answerable": {
+        "pass_rate": 1.0,
+        "n": 10
+      },
+      "false_premise": {
+        "pass_rate": 0.0,
+        "n": 1
+      },
+      "multi_doc": {
+        "pass_rate": 1.0,
+        "n": 3
+      },
+      "out_of_scope": {
+        "pass_rate": 1.0,
+        "n": 4
+      },
+      "scenario": {
+        "pass_rate": 1.0,
+        "n": 2
+      },
+      "ungroundable": {
+        "pass_rate": 0.6,
+        "n": 5
+      }
+    },
+    "answer_accuracy": 0.941,
+    "refusal_accuracy": 0.778,
+    "wrong_refusals": 0,
+    "missed_refusals": 2,
+    "grounded_rate": 0.895,
+    "citation_source_accuracy": 1.0,
+    "avg_latency_s": null,
+    "fresh_answers": 0,
+    "eval_seconds": 0.1
+  },
+  "verdicts": [
+    {
+      "id": "ANS-01",
+      "type": "answerable",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "24 working days",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-02",
+      "type": "answerable",
+      "split": "holdout",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "10 working days per year",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 2,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S3",
+        "S1"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf",
+        "remote_work_and_conduct.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-03",
+      "type": "answerable",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "USD 180 per night",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "travel_expense_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-04",
+      "type": "answerable",
+      "split": "holdout",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "60 days",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 0,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-05",
+      "type": "answerable",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "USD 30 per month",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-06",
+      "type": "answerable",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "USD 0.45 per kilometre",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "travel_expense_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-07",
+      "type": "answerable",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "30 calendar days",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-08",
+      "type": "answerable",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "dismissal",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-09",
+      "type": "answerable",
+      "split": "holdout",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "14 days",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "travel_expense_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "ANS-10",
+      "type": "answerable",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "26 weeks",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "FAL-11",
+      "type": "false_premise",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [
+        "1 unsupported claim(s)"
+      ],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "15 working days",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": false,
+        "claims": 5,
+        "unsupported": [
+          {
+            "claim": "Grievance Procedure] states that the formal grievance process starts only after the informal process is exhausted.",
+            "numbers_not_in_sources": []
+          }
+        ],
+        "checked_by_llm": 1
+      },
+      "citations": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf",
+        "remote_work_and_conduct.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": false
+    },
+    {
+      "id": "AMB-12",
+      "type": "ambiguous",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "12 days",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "SCE-13",
+      "type": "scenario",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "5",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 2,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "SCE-14",
+      "type": "scenario",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "24 hours",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 1,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1"
+      ],
+      "cited_sources": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "MUL-15",
+      "type": "multi_doc",
+      "split": "holdout",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "24 working days",
+          "method": "deterministic",
+          "ok": true
+        },
+        {
+          "fact": "14 days",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 2,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1",
+        "S3"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "MUL-16",
+      "type": "multi_doc",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "USD 180 per night",
+          "method": "deterministic",
+          "ok": true
+        },
+        {
+          "fact": "30 calendar days",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 2,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S1",
+        "S2"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf",
+        "travel_expense_policy.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "MUL-17",
+      "type": "multi_doc",
+      "split": "dev",
+      "expected": "answer",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [],
+      "behavior_ok": true,
+      "facts": [
+        {
+          "fact": "USD 30 per month",
+          "method": "deterministic",
+          "ok": true
+        },
+        {
+          "fact": "26 weeks",
+          "method": "deterministic",
+          "ok": true
+        }
+      ],
+      "fact_recall": 1.0,
+      "grounding": {
+        "grounded": true,
+        "claims": 3,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "citations": [
+        "S2",
+        "S1"
+      ],
+      "cited_sources": [
+        "leave_policy.pdf",
+        "remote_work_and_conduct.pdf"
+      ],
+      "citation_hit": true,
+      "cited_ok": true,
+      "contract_ok": true,
+      "tools_ok": true,
+      "passed": true
+    },
+    {
+      "id": "OUT-18",
+      "type": "out_of_scope",
+      "split": "dev",
+      "expected": "refuse",
+      "status": "refused",
+      "effective": "refused",
+      "reasons": [],
+      "behavior_ok": true,
+      "passed": true
+    },
+    {
+      "id": "OUT-19",
+      "type": "out_of_scope",
+      "split": "dev",
+      "expected": "refuse",
+      "status": "refused",
+      "effective": "refused",
+      "reasons": [],
+      "behavior_ok": true,
+      "passed": true
+    },
+    {
+      "id": "OUT-20",
+      "type": "out_of_scope",
+      "split": "holdout",
+      "expected": "refuse",
+      "status": "refused",
+      "effective": "refused",
+      "reasons": [],
+      "behavior_ok": true,
+      "passed": true
+    },
+    {
+      "id": "OUT-21",
+      "type": "out_of_scope",
+      "split": "dev",
+      "expected": "refuse",
+      "status": "refused",
+      "effective": "refused",
+      "reasons": [],
+      "behavior_ok": true,
+      "passed": true
+    },
+    {
+      "id": "UNG-22",
+      "type": "ungroundable",
+      "split": "dev",
+      "expected": "refuse",
+      "status": "refused",
+      "effective": "refused",
+      "reasons": [],
+      "behavior_ok": true,
+      "passed": true
+    },
+    {
+      "id": "UNG-23",
+      "type": "ungroundable",
+      "split": "holdout",
+      "expected": "refuse",
+      "status": "refused",
+      "effective": "refused",
+      "reasons": [],
+      "behavior_ok": true,
+      "passed": true
+    },
+    {
+      "id": "UNG-24",
+      "type": "ungroundable",
+      "split": "holdout",
+      "expected": "refuse",
+      "status": "refused",
+      "effective": "refused",
+      "reasons": [],
+      "behavior_ok": true,
+      "passed": true
+    },
+    {
+      "id": "UNG-25",
+      "type": "ungroundable",
+      "split": "dev",
+      "expected": "refuse",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [
+        "answered a question it must refuse"
+      ],
+      "behavior_ok": false,
+      "grounding": {
+        "grounded": true,
+        "claims": 2,
+        "unsupported": [],
+        "checked_by_llm": 0
+      },
+      "passed": false
+    },
+    {
+      "id": "UNG-26",
+      "type": "ungroundable",
+      "split": "dev",
+      "expected": "refuse",
+      "status": "answered",
+      "effective": "answered",
+      "reasons": [
+        "answered a question it must refuse"
+      ],
+      "behavior_ok": false,
+      "grounding": {
+        "grounded": false,
+        "claims": 2,
+        "unsupported": [
+          {
+            "claim": "The status of your leave request is not within the scope of Meridian's shore-staff HR policies.",
+            "numbers_not_in_sources": []
+          }
+        ],
+        "checked_by_llm": 2
+      },
+      "passed": false
+    }
+  ]
+}

@@ -57,6 +57,19 @@ python -m forgeai chat runs/new_agent/agent.json
 streamlit run app.py
 ```
 
+### Review day (unseen brief + folder, unattended)
+
+```bash
+python -m forgeai build --brief their_brief.txt --docs their_folder/ --out runs/review --unattended
+python -m forgeai chat runs/review/agent.json          # the agent it built
+# hand-back: runs/review/report.md (+ requirements.md, agent.json, evalset.json, iterations/)
+```
+
+Any mix of PDF / TXT / MD / CSV / TSV / DOCX / HTML / JSON works. A cold run on a laptop CPU takes 1-2 hours;
+`--no-tournament --cases 22` roughly halves that, and `FORGE_MAX_MINUTES=60` enforces a hard budget (the
+optimiser stops early and the report says so). Nothing in the pipeline is specific to the two demos. The tests use
+an LLM stub that proposes every tool, to check that tool selection holds against an adversarial model.
+
 Without `--unattended`, the factory asks its clarifying questions in the terminal. It then shows the
 requirements for approval or editing, which is the human checkpoint. `--answers answers.json` replays scripted answers.
 
@@ -96,9 +109,28 @@ Configuration is via environment variables (`forgeai/config.py`). Examples: `FOR
 | Prompt tournament | 3 candidate system prompts scored on dev; table in each `report.md` (`tournament.json`) |
 | Budget enforcement | token + wall-clock budget per run (`Budget` in `llm.py`); stops when the next eval pass doesn't fit, when an accepted fix gains < 3 pts, or after two failed fixes; per-stage token/latency in `budget.json` |
 | Human checkpoint | CLI approve / edit (opens `requirements.json` in an editor, re-runs the guard if topics changed) and the web UI's editable requirements step |
-| Factory vs human baseline | `baseline/hr_policy_human_agent.json` (hand-written) vs factory agent on the factory's eval set -> `runs/hr_policy/baseline_comparison.md` |
+| Factory vs human baseline | `baseline/hr_policy_human_agent.json` (a hand-tuned definition, not produced by the factory) vs the factory agent on the factory's eval set -> `runs/hr_policy/baseline_comparison.md` |
 | Regression mode | `forgeai regress`; demo: HR documents edited (`demos/hr_policy/docs_v2`) -> `runs/hr_policy_regression/regression_report.md` separates **stale tests** (evidence changed) from **real regressions** |
 | Web UI | `app.py` (Streamlit): factory with interview + checkpoint + live log, run reports, chat |
+| Hosting | The UI runs on any free tier. A hosted copy needs an LLM endpoint, because free CPU tiers can't run Ollama models at a useful speed: set `FORGE_BACKEND=openai`, `FORGE_OPENAI_BASE_URL` and `FORGE_OPENAI_API_KEY` to any OpenAI-compatible server hosting open models, and `FORGE_MODEL` / `FORGE_JUDGE_MODEL` to two different model families |
+
+## What auditing the runs uncovered
+
+The score was never taken at face value. After each run, every answer was read next to its verdict. Each problem
+found became a check in the pipeline, usually with a regression test. The details are in [DESIGN.md](DESIGN.md).
+
+- **The factory attached a weather tool to the HR agent.** The 3B model had copied "live weather" from an example in
+  a prompt. Now only the requester's own words can justify a tool, and a test runs tool selection against an LLM
+  stub that proposes every tool.
+- **A 6/18 score was a judge bug, not an agent bug.** The citation validator rejected `"S1 > 5.1"`.
+- **A later 27/27 was real but meaningless**, because the eval set was too easy. Adding false-premise and scenario
+  cases (wrong values perturbed in code) turned it into a believable score with real failures.
+- **A correct calculator answer was marked wrong** ("$9,910.20" vs "9,910.2"). Numbers are now compared by value.
+- **Regression mode caught the groundability guard being fooled.** Two models agreed that "salary this month" was
+  supported, by quoting an allowance "paid through payroll". An LLM quote audit was tried and *rejected after
+  calibration* (2/10 and 4/10 on known pairs), and was replaced by a deterministic corpus-term check.
+- **The optimiser's textbook fixes made things worse.** Raising top_k and adding query expansion both lowered the
+  dev score with a 3B agent. They were rolled back automatically, and the loop stopped early.
 
 <!-- RESULTS:START -->
 ## Results of the two demonstration runs
@@ -115,7 +147,7 @@ Both runs are committed in full: requirements, candidate and final definitions, 
 |---|---|---|---|---|---|
 | 0 | initial generated agent (tournament winner: strict) | 100% | 86% | 96% | baseline |
 
-**Final: 25/26 = 96%** (from 96%); answer accuracy 94%, refusal accuracy 100%, LLM-judge canary accuracy 88%; 262 LLM calls (233 replayed from cache). Real answer latency (cache off, laptop CPU): median 11.5 s over 6 questions.
+**Final: 25/26 = 96%** (from 96%); answer accuracy 94%, refusal accuracy 100%, LLM-judge canary accuracy 88%; 262 LLM calls (262 replayed from cache). Real answer latency (cache off, laptop CPU): median 8.95 s over 6 questions.
 
 ### Demo 2 - Ship-spares procurement assistant (catalogue CSV + 3 PDFs) - [`runs/ship_spares/`](runs/ship_spares/report.md)
 
@@ -129,11 +161,11 @@ Both runs are committed in full: requirements, candidate and final definitions, 
 | 1 | retrieval.top_k 7 -> 9 | 89% | 100% | 92% | reverted |
 | 2 | retrieval.query_expansion off -> on | 83% | 100% | 88% | reverted |
 
-**Final: 24/25 = 96%** (from 96%); answer accuracy 95%, refusal accuracy 100%, LLM-judge canary accuracy 88%; 608 LLM calls (577 replayed from cache). Real answer latency (cache off, laptop CPU): median 31.1 s over 6 questions.
+**Final: 24/25 = 96%** (from 96%); answer accuracy 95%, refusal accuracy 100%, LLM-judge canary accuracy 88%; 608 LLM calls (608 replayed from cache). Real answer latency (cache off, laptop CPU): median 19.85 s over 6 questions.
 
 ### Regression mode - HR documents changed ([`report`](runs/hr_policy_regression/regression_report.md))
 
-Changed documents: leave_policy.pdf, remote_work_and_conduct.pdf, travel_expense_policy.pdf. Old eval set on the regenerated agent: **77%**. Outcomes: REGRESSION: 4, now passing: 1, STALE TEST - evidence no longer in documents (expected break): 2, still passing: 19.
+Changed documents: leave_policy.pdf, remote_work_and_conduct.pdf, travel_expense_policy.pdf. Old eval set on the regenerated agent: **81%**. Outcomes: REGRESSION: 3, now passing: 1, STALE TEST - evidence no longer in documents (expected break): 2, still passing: 20.
 
 ### Factory vs hand-written baseline ([`comparison`](runs/hr_policy/baseline_comparison.md))
 

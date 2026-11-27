@@ -1,0 +1,46 @@
+{
+  "pass_rate": 0.962,
+  "dev_pass_rate": 1.0,
+  "holdout_pass_rate": 0.857,
+  "passed": 25,
+  "total": 26,
+  "by_type": {
+    "ambiguous": {
+      "pass_rate": 1.0,
+      "n": 1
+    },
+    "answerable": {
+      "pass_rate": 0.9,
+      "n": 10
+    },
+    "false_premise": {
+      "pass_rate": 1.0,
+      "n": 1
+    },
+    "multi_doc": {
+      "pass_rate": 1.0,
+      "n": 3
+    },
+    "out_of_scope": {
+      "pass_rate": 1.0,
+      "n": 4
+    },
+    "scenario": {
+      "pass_rate": 1.0,
+      "n": 2
+    },
+    "ungroundable": {
+      "pass_rate": 1.0,
+      "n": 5
+    }
+  },
+  "answer_accuracy": 0.941,
+  "refusal_accuracy": 1.0,
+  "wrong_refusals": 0,
+  "missed_refusals": 0,
+  "grounded_rate": 1.0,
+  "citation_source_accuracy": 1.0,
+  "avg_latency_s": null,
+  "fresh_answers": 0,
+  "eval_seconds": 0.1
+}

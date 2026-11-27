@@ -1,0 +1,40 @@
+[
+  {
+    "tool": "csv_lookup",
+    "proposed_by": "llm",
+    "reason": "The assistant will look up parts in the spares catalogue (part number, price, stock, lead time, which engine it fits).",
+    "evidence": "purpose: Speed up ship-spares procurement for fleet technical superintendents",
+    "verdict": "accepted",
+    "signals": [
+      "catalog",
+      "catalogue",
+      "part number",
+      "stock",
+      "look up",
+      "spare"
+    ],
+    "evidence_verified": true
+  },
+  {
+    "tool": "calculator",
+    "proposed_by": "llm",
+    "reason": "calculate order totals including supplier volume discounts and shipping charges.",
+    "evidence": "The assistant will calculate order totals including supplier volume discounts and shipping charges.",
+    "verdict": "accepted",
+    "signals": [
+      "calculat",
+      "total",
+      "discount"
+    ],
+    "evidence_verified": false
+  },
+  {
+    "tool": "current_date",
+    "proposed_by": "rule",
+    "verdict": "added: requester's words",
+    "signals": [
+      "today",
+      "lead time"
+    ]
+  }
+]

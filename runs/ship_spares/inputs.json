@@ -1,0 +1,51 @@
+{
+  "brief": "Build an assistant for our fleet technical superintendents to speed up ship-spares procurement. It should look up parts in our spares catalogue (part number, price, stock, lead time, which engine it fits), calculate order totals including supplier volume discounts and shipping charges, and explain the terms of our two preferred suppliers (Poseidon and Aegean) and our internal procurement approval rules - who must approve an order of a given value, when three quotes are needed, emergency purchases. It should also tell a superintendent whether a part can be delivered before a given date given today's date and the lead time. Superintendents are engineers, so answers should be precise and numeric, no fluff.",
+  "docs_dir": "demos/ship_spares/docs",
+  "corpus_hash": "d659760e8ed6f8bc",
+  "documents": [
+    {
+      "doc_id": "procurement_policy.pdf",
+      "kind": "text",
+      "sha": "22cbb83f8af2fb9d",
+      "words": 535
+    },
+    {
+      "doc_id": "spares_catalogue.csv",
+      "kind": "table",
+      "sha": "0a79b3ab1aedf226",
+      "words": 371
+    },
+    {
+      "doc_id": "supplier_terms_aegean.pdf",
+      "kind": "text",
+      "sha": "ab6ac02ff972bee2",
+      "words": 282
+    },
+    {
+      "doc_id": "supplier_terms_poseidon.pdf",
+      "kind": "text",
+      "sha": "4968d1e98204bb0a",
+      "words": 385
+    }
+  ],
+  "settings": {
+    "backend": "ollama",
+    "ollama_url": "http://127.0.0.1:11434",
+    "openai_base_url": "",
+    "model": "qwen2.5:3b",
+    "judge_model": "llama3.2:3b",
+    "embed_model": "nomic-embed-text",
+    "num_ctx": "6144",
+    "request_timeout": "900",
+    "cache": "True",
+    "cache_path": "C:\\Users\\Ananya Kalia\\OneDrive\\Desktop\\ocean ai assessment\\.cache\\llm.sqlite",
+    "seed": "7",
+    "max_tokens": "3000000",
+    "max_minutes": "300.0",
+    "max_iterations": "3",
+    "min_gain": "0.03",
+    "target_cases": "30",
+    "holdout_fraction": "0.3",
+    "tournament": "True"
+  }
+}

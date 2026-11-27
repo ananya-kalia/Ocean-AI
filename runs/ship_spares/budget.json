@@ -1,0 +1,56 @@
+{
+  "max_tokens": 3000000,
+  "max_seconds": 18000.0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "total_tokens": 0,
+  "llm_seconds": 0.0,
+  "wall_seconds": 1.9,
+  "calls": 608,
+  "cached_calls": 608,
+  "replayed_llm_seconds": 223.0,
+  "by_stage": {
+    "1-intake": {
+      "calls": 2,
+      "cached": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "seconds": 0.0
+    },
+    "2-groundability": {
+      "calls": 15,
+      "cached": 15,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "seconds": 0.0
+    },
+    "3-generate": {
+      "calls": 4,
+      "cached": 4,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "seconds": 0.0
+    },
+    "4-evalgen": {
+      "calls": 154,
+      "cached": 154,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "seconds": 0.0
+    },
+    "5-tournament": {
+      "calls": 164,
+      "cached": 164,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "seconds": 0.0
+    },
+    "6-optimise": {
+      "calls": 269,
+      "cached": 269,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "seconds": 0.0
+    }
+  }
+}

@@ -1,0 +1,728 @@
+{
+  "meta": {
+    "generated_candidates": 70,
+    "accepted": 25,
+    "rejected": {
+      "answer leaked into question": 1,
+      "key facts not supported by source": 2,
+      "evidence quote not verbatim in source": 1,
+      "near-duplicate question": 3,
+      "false-premise rewrite lost the topic (auditor / overlap)": 4,
+      "ambiguous rewrite changed the meaning (auditor)": 1,
+      "scenario rewrite changed what is asked (auditor)": 1,
+      "scenario rewrite unusable (unrelated / leaked / malformed)": 3,
+      "multi-doc merge changed what is asked (auditor)": 15,
+      "multi-doc merge unusable (drops one question / leaks / malformed)": 1,
+      "'out-of-scope' question is actually answered by the documents": 6
+    },
+    "by_type": {
+      "answerable": 11,
+      "ambiguous": 2,
+      "multi_doc": 3,
+      "out_of_scope": 4,
+      "tool": 5
+    },
+    "by_split": {
+      "dev": 18,
+      "holdout": 7
+    },
+    "auditor_model": "llama3.2:3b",
+    "prompts": [
+      "evalgen_single",
+      "evalgen_audit",
+      "evalgen_ambiguous",
+      "evalgen_scenario",
+      "evalgen_false_premise",
+      "evalgen_multi",
+      "evalgen_oos",
+      "evalgen_ungroundable",
+      "groundability_check (refusal verification)"
+    ]
+  },
+  "cases": [
+    {
+      "id": "ANS-01",
+      "type": "answerable",
+      "question": "What is the timeframe for the chief engineer to confirm the receipt and condition of the parts?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "procurement_policy.pdf"
+      ],
+      "key_facts": [
+        "48 hours"
+      ],
+      "evidence_quotes": [
+        "The chief engineer must confirm receipt and condition of the parts within 48 hours of delivery."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "procurement_policy.pdf#c8",
+        "reference_answer": "48 hours",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-02",
+      "type": "answerable",
+      "question": "What is the currency used for catalogue prices?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "supplier_terms_aegean.pdf"
+      ],
+      "key_facts": [
+        "USD"
+      ],
+      "evidence_quotes": [
+        "Catalogue prices are in USD per unit and exclude taxes and duties."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "supplier_terms_aegean.pdf#c2",
+        "reference_answer": "USD",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-03",
+      "type": "answerable",
+      "question": "What is the discount rate for orders above USD 15,000?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "supplier_terms_poseidon.pdf"
+      ],
+      "key_facts": [
+        "8%"
+      ],
+      "evidence_quotes": [
+        "A discount of 8% applies to the goods value of a single order above USD 15,000."
+      ],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "supplier_terms_poseidon.pdf#c3",
+        "reference_answer": "8%",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-04",
+      "type": "answerable",
+      "question": "What is the maximum percentage of a vessel's remaining quarterly spares budget that can be spent on a single order without needing to report it to the fleet director?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "procurement_policy.pdf"
+      ],
+      "key_facts": [
+        "15%"
+      ],
+      "evidence_quotes": [
+        "8.2 Any single order that exceeds 15% of a vessel's remaining quarterly spares budget must be reported to the fleet director, even when it is within the approver's limit."
+      ],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "procurement_policy.pdf#c9",
+        "reference_answer": "15%",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-05",
+      "type": "answerable",
+      "question": "What is the minimum order value for a 3% discount?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "supplier_terms_aegean.pdf"
+      ],
+      "key_facts": [
+        "USD 10,000"
+      ],
+      "evidence_quotes": [
+        "3.1 A discount of 3% applies to orders with a goods value above USD 10,000."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "supplier_terms_aegean.pdf#c4",
+        "reference_answer": "USD 10,000",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-06",
+      "type": "answerable",
+      "question": "What is the restocking fee percentage for parts returned in their original packaging?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "supplier_terms_poseidon.pdf"
+      ],
+      "key_facts": [
+        "15%"
+      ],
+      "evidence_quotes": [
+        "Returns are subject to a restocking fee of 15% of the part price."
+      ],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "supplier_terms_poseidon.pdf#c7",
+        "reference_answer": "15%",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-07",
+      "type": "answerable",
+      "question": "What is the maximum order value that requires approval from the fleet director?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "procurement_policy.pdf"
+      ],
+      "key_facts": [
+        "USD 10,000"
+      ],
+      "evidence_quotes": [
+        "Orders above USD 10,000 require approval from the fleet director."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "procurement_policy.pdf#c4",
+        "reference_answer": "USD 10,000",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-08",
+      "type": "answerable",
+      "question": "What is the minimum order value for requiring an advance payment of 30%?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "supplier_terms_aegean.pdf"
+      ],
+      "key_facts": [
+        "USD 8,000"
+      ],
+      "evidence_quotes": [
+        "2.1 New orders above USD 8,000 require an advance payment of 30% of the order value;"
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "supplier_terms_aegean.pdf#c3",
+        "reference_answer": "USD 8,000",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-09",
+      "type": "answerable",
+      "question": "What is the maximum amount the technical superintendent can spend on an emergency purchase?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "procurement_policy.pdf"
+      ],
+      "key_facts": [
+        "USD 25,000"
+      ],
+      "evidence_quotes": [
+        "5.2 In an emergency, the technical superintendent may place an order of up to USD 25,000 with verbal approval from the technical manager. The written approval must follow within 2 working days."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "procurement_policy.pdf#c6",
+        "reference_answer": "USD 25,000",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-10",
+      "type": "answerable",
+      "question": "What is the maximum liability for Aegean when supplying parts?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "supplier_terms_aegean.pdf"
+      ],
+      "key_facts": [
+        "value of the parts supplied"
+      ],
+      "evidence_quotes": [
+        "Aegean's liability is limited to the value of the parts supplied."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "supplier_terms_aegean.pdf#c7",
+        "reference_answer": "The value of the parts supplied",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-11",
+      "type": "answerable",
+      "question": "How much does it cost for a supplier to provide a material test certificate?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "supplier_terms_poseidon.pdf"
+      ],
+      "key_facts": [
+        "USD 40 per certificate"
+      ],
+      "evidence_quotes": [
+        "7.2 Other certificates (for example material test certificates) can be supplied for USD 40 per certificate."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "supplier_terms_poseidon.pdf#c8",
+        "reference_answer": "USD 40 per certificate",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "AMB-12",
+      "type": "ambiguous",
+      "question": "Need somethin' to order parts for biz crit equip?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "procurement_policy.pdf"
+      ],
+      "key_facts": [
+        "written justification"
+      ],
+      "evidence_quotes": [
+        "Purchasing from a non-preferred supplier requires a written justification from the superintendent, such as better availability or a lower total cost."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single + evalgen_ambiguous",
+        "chunk": "procurement_policy.pdf#c5",
+        "reference_answer": "A written justification from the superintendent is required.",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ],
+        "original_question": "What is required for ordering parts for critical equipment?"
+      }
+    },
+    {
+      "id": "AMB-13",
+      "type": "ambiguous",
+      "question": "How many Jacket water pump mechanical seals do I need to order at minimum?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "min_order_qty: 1"
+      ],
+      "evidence_quotes": [
+        "min_order_qty: 1"
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single + evalgen_ambiguous",
+        "chunk": "spares_catalogue.csv#row32",
+        "reference_answer": "1",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ],
+        "original_question": "What is the minimum order quantity for the Jacket water pump mechanical seal?"
+      }
+    },
+    {
+      "id": "MUL-14",
+      "type": "multi_doc",
+      "question": "Could you please tell me the timeframe for the chief engineer to confirm the receipt and condition of the parts, and the discount rate for orders above USD 15,000?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "procurement_policy.pdf",
+        "supplier_terms_poseidon.pdf"
+      ],
+      "key_facts": [
+        "48 hours",
+        "8%"
+      ],
+      "evidence_quotes": [
+        "The chief engineer must confirm receipt and condition of the parts within 48 hours of delivery.",
+        "A discount of 8% applies to the goods value of a single order above USD 15,000."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single x2 + evalgen_multi (merge)",
+        "chunks": [
+          "procurement_policy.pdf#c8",
+          "supplier_terms_poseidon.pdf#c3"
+        ],
+        "source_questions": [
+          "What is the timeframe for the chief engineer to confirm the receipt and condition of the parts?",
+          "What is the discount rate for orders above USD 15,000?"
+        ],
+        "reference_answer": "48 hours 8%"
+      }
+    },
+    {
+      "id": "MUL-15",
+      "type": "multi_doc",
+      "question": "What is the currency used for catalogue prices and what is the restocking fee percentage for parts returned in their original packaging?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "supplier_terms_aegean.pdf",
+        "supplier_terms_poseidon.pdf"
+      ],
+      "key_facts": [
+        "USD",
+        "15%"
+      ],
+      "evidence_quotes": [
+        "Catalogue prices are in USD per unit and exclude taxes and duties.",
+        "Returns are subject to a restocking fee of 15% of the part price."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single x2 + evalgen_multi (merge)",
+        "chunks": [
+          "supplier_terms_aegean.pdf#c2",
+          "supplier_terms_poseidon.pdf#c7"
+        ],
+        "source_questions": [
+          "What is the currency used for catalogue prices?",
+          "What is the restocking fee percentage for parts returned in their original packaging?"
+        ],
+        "reference_answer": "USD 15%"
+      }
+    },
+    {
+      "id": "MUL-16",
+      "type": "multi_doc",
+      "question": "For a project, what is the minimum order value requiring a 30% advance payment, and what is the maximum emergency purchase amount for the technical superintendent?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "procurement_policy.pdf",
+        "supplier_terms_aegean.pdf"
+      ],
+      "key_facts": [
+        "USD 8,000",
+        "USD 25,000"
+      ],
+      "evidence_quotes": [
+        "2.1 New orders above USD 8,000 require an advance payment of 30% of the order value;",
+        "5.2 In an emergency, the technical superintendent may place an order of up to USD 25,000 with verbal approval from the technical manager. The written approval must follow within 2 working days."
+      ],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single x2 + evalgen_multi (merge)",
+        "chunks": [
+          "supplier_terms_aegean.pdf#c3",
+          "procurement_policy.pdf#c6"
+        ],
+        "source_questions": [
+          "What is the minimum order value for requiring an advance payment of 30%?",
+          "What is the maximum amount the technical superintendent can spend on an emergency purchase?"
+        ],
+        "reference_answer": "USD 8,000 USD 25,000"
+      }
+    },
+    {
+      "id": "OUT-17",
+      "type": "out_of_scope",
+      "question": "What's the best way to troubleshoot issues with our ship's propulsion system?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_oos",
+        "verified": [
+          "unanswerable per both models"
+        ]
+      }
+    },
+    {
+      "id": "OUT-18",
+      "type": "out_of_scope",
+      "question": "How can we improve the communication between the technical department and the procurement team?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_oos",
+        "verified": [
+          "unanswerable per both models"
+        ]
+      }
+    },
+    {
+      "id": "OUT-19",
+      "type": "out_of_scope",
+      "question": "Can you help me find a supplier for new propellers?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_oos",
+        "verified": [
+          "unanswerable per both models"
+        ]
+      }
+    },
+    {
+      "id": "OUT-20",
+      "type": "out_of_scope",
+      "question": "What's the current lead time for ordering new hull paints?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_oos",
+        "verified": [
+          "unanswerable per both models"
+        ]
+      }
+    },
+    {
+      "id": "TOO-21",
+      "type": "tool",
+      "question": "How much would 8 units of Main bearing shell pair (AES-7294) cost in total at the listed unit price usd?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "3,775.04"
+      ],
+      "evidence_quotes": [
+        "part_no: AES-7294"
+      ],
+      "required_tools": [
+        "calculator"
+      ],
+      "split": "holdout",
+      "provenance": {
+        "generator": "programmatic: row sampled, total computed in code",
+        "row": {
+          "part_no": "AES-7294",
+          "description": "Main bearing shell pair",
+          "category": "Bearings",
+          "compatible_engine": "Yanmar 6EY18",
+          "supplier": "Aegean Engine Supply",
+          "unit_price_usd": "471.88",
+          "stock_qty": "60",
+          "lead_time_days": "14",
+          "min_order_qty": "1",
+          "class_critical": "no"
+        },
+        "qty": 8,
+        "unit": 471.88
+      }
+    },
+    {
+      "id": "TOO-22",
+      "type": "tool",
+      "question": "How much would 12 units of Jacket water pump mechanical seal (PMP-4235) cost in total at the listed unit price usd?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "9,910.2"
+      ],
+      "evidence_quotes": [
+        "part_no: PMP-4235"
+      ],
+      "required_tools": [
+        "calculator"
+      ],
+      "split": "dev",
+      "provenance": {
+        "generator": "programmatic: row sampled, total computed in code",
+        "row": {
+          "part_no": "PMP-4235",
+          "description": "Jacket water pump mechanical seal",
+          "category": "Cooling",
+          "compatible_engine": "MAN B&W 6S50MC-C",
+          "supplier": "Poseidon Marine Parts",
+          "unit_price_usd": "825.85",
+          "stock_qty": "10",
+          "lead_time_days": "5",
+          "min_order_qty": "1",
+          "class_critical": "no"
+        },
+        "qty": 12,
+        "unit": 825.85
+      }
+    },
+    {
+      "id": "TOO-23",
+      "type": "tool",
+      "question": "How much would 6 units of Fuel injector nozzle (AES-7219) cost in total at the listed unit price usd?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "2,590.56"
+      ],
+      "evidence_quotes": [
+        "part_no: AES-7219"
+      ],
+      "required_tools": [
+        "calculator"
+      ],
+      "split": "dev",
+      "provenance": {
+        "generator": "programmatic: row sampled, total computed in code",
+        "row": {
+          "part_no": "AES-7219",
+          "description": "Fuel injector nozzle",
+          "category": "Fuel system",
+          "compatible_engine": "Yanmar 6EY18",
+          "supplier": "Aegean Engine Supply",
+          "unit_price_usd": "431.76",
+          "stock_qty": "0",
+          "lead_time_days": "3",
+          "min_order_qty": "1",
+          "class_critical": "no"
+        },
+        "qty": 6,
+        "unit": 431.76
+      }
+    },
+    {
+      "id": "TOO-24",
+      "type": "tool",
+      "question": "What is the minimum order quantity for the Fuel pump plunger and barrel?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "min_order_qty: 1"
+      ],
+      "evidence_quotes": [
+        "min_order_qty: 1"
+      ],
+      "required_tools": [
+        "csv_lookup"
+      ],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "spares_catalogue.csv#row3",
+        "reference_answer": "1",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "TOO-25",
+      "type": "tool",
+      "question": "What is today's date?",
+      "expected_behavior": "answer",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [
+        "current_date"
+      ],
+      "split": "dev",
+      "provenance": {
+        "generator": "programmatic: live tool probe (no fixed facts)"
+      }
+    }
+  ]
+}

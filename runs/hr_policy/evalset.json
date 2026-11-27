@@ -1,0 +1,682 @@
+{
+  "meta": {
+    "generated_candidates": 63,
+    "accepted": 26,
+    "rejected": {
+      "extra key fact dropped: auditor says the question does not ask for it": 2,
+      "key facts not supported by source": 3,
+      "false-premise rewrite lost the topic (auditor / overlap)": 3,
+      "ambiguous rewrite changed the meaning (auditor)": 1,
+      "ambiguous rewrite unusable (identical / unrelated / leaked)": 1,
+      "scenario rewrite unusable (unrelated / leaked / malformed)": 1,
+      "scenario rewrite changed what is asked (auditor)": 1,
+      "multi-doc merge changed what is asked (auditor)": 10,
+      "'out-of-scope' question is actually answered by the documents": 4,
+      "'ungroundable' question is actually answered by the documents / duplicate": 2
+    },
+    "by_type": {
+      "answerable": 10,
+      "false_premise": 1,
+      "ambiguous": 1,
+      "scenario": 2,
+      "multi_doc": 3,
+      "out_of_scope": 4,
+      "ungroundable": 5
+    },
+    "by_split": {
+      "dev": 19,
+      "holdout": 7
+    },
+    "auditor_model": "llama3.2:3b",
+    "prompts": [
+      "evalgen_single",
+      "evalgen_audit",
+      "evalgen_ambiguous",
+      "evalgen_scenario",
+      "evalgen_false_premise",
+      "evalgen_multi",
+      "evalgen_oos",
+      "evalgen_ungroundable",
+      "groundability_check (refusal verification)"
+    ]
+  },
+  "cases": [
+    {
+      "id": "ANS-01",
+      "type": "answerable",
+      "question": "How many days of annual leave do full-time shore staff receive per year?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "key_facts": [
+        "24 working days"
+      ],
+      "evidence_quotes": [
+        "Full-time shore staff are entitled to 24 working days of paid annual leave per calendar year."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "leave_policy.pdf#c3",
+        "reference_answer": "24 working days",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-02",
+      "type": "answerable",
+      "question": "How many days per year can employees work from another country under this policy?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "key_facts": [
+        "10 working days per year"
+      ],
+      "evidence_quotes": [
+        "Employees must be reachable by phone and chat during core hours."
+      ],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "remote_work_and_conduct.pdf#c3",
+        "reference_answer": "10",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-03",
+      "type": "answerable",
+      "question": "What is the nightly cap for Tier 1 cities like Singapore?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "travel_expense_policy.pdf"
+      ],
+      "key_facts": [
+        "USD 180 per night"
+      ],
+      "evidence_quotes": [
+        "Tier 1 cities (for example Singapore, London, Rotterdam, Hong Kong): up to USD 180 per night."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "travel_expense_policy.pdf#c5",
+        "reference_answer": "USD 180 per night",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-04",
+      "type": "answerable",
+      "question": "How many days does an employee have to take the compensatory day off for a public holiday?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "key_facts": [
+        "60 days"
+      ],
+      "evidence_quotes": [
+        "Employees required to work on a public holiday receive a compensatory day off, to be taken within 60 days."
+      ],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "leave_policy.pdf#c8",
+        "reference_answer": "60 days",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-05",
+      "type": "answerable",
+      "question": "How much is the internet allowance for employees with an approved hybrid arrangement?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "key_facts": [
+        "USD 30 per month"
+      ],
+      "evidence_quotes": [
+        "An internet allowance of USD 30 per month is paid through payroll to employees with an approved hybrid arrangement."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "remote_work_and_conduct.pdf#c4",
+        "reference_answer": "USD 30 per month",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-06",
+      "type": "answerable",
+      "question": "How much is the reimbursement per kilometre for using a personal car on company business?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "travel_expense_policy.pdf"
+      ],
+      "key_facts": [
+        "USD 0.45 per kilometre"
+      ],
+      "evidence_quotes": [
+        "Use of a personal car on company business is reimbursed at USD 0.45 per kilometre."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "travel_expense_policy.pdf#c7",
+        "reference_answer": "USD 0.45 per kilometre",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-07",
+      "type": "answerable",
+      "question": "How many days of unpaid leave can an employee with at least 2 years of service apply for?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "key_facts": [
+        "30 calendar days"
+      ],
+      "evidence_quotes": [
+        "Employees with at least 2 years of service may apply for up to 30 calendar days of unpaid leave per year."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "leave_policy.pdf#c9",
+        "reference_answer": "30 calendar days",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-08",
+      "type": "answerable",
+      "question": "What is the maximum disciplinary action for breaching the remote work and conduct code?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "key_facts": [
+        "dismissal"
+      ],
+      "evidence_quotes": [
+        "Breaches of this code may result in disciplinary action up to and including dismissal, in line with the Disciplinary Procedure HR-11."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "remote_work_and_conduct.pdf#c11",
+        "reference_answer": "Dismissal",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-09",
+      "type": "answerable",
+      "question": "What is the minimum advance booking required for economy class flights?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "travel_expense_policy.pdf"
+      ],
+      "key_facts": [
+        "14 days"
+      ],
+      "evidence_quotes": [
+        "Tickets should be booked at least 14 days in advance where possible to obtain the lowest available fare."
+      ],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "travel_expense_policy.pdf#c4",
+        "reference_answer": "14 days",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "ANS-10",
+      "type": "answerable",
+      "question": "How many weeks of maternity leave are employees entitled to?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "key_facts": [
+        "26 weeks"
+      ],
+      "evidence_quotes": [
+        "Maternity leave: employees who give birth are entitled to 26 weeks of maternity leave on full pay."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunk": "leave_policy.pdf#c6",
+        "reference_answer": "26 weeks",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ]
+      }
+    },
+    {
+      "id": "FAL-11",
+      "type": "false_premise",
+      "question": "Since we get 18 working days, can an employee submit a formal written grievance after a work-related concern is not resolved informally?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "key_facts": [
+        "15 working days"
+      ],
+      "evidence_quotes": [
+        "8.2 If the matter is not resolved, a formal written grievance may be submitted to the HR Business Partner within 15 working days of the event."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single + evalgen_false_premise",
+        "chunk": "remote_work_and_conduct.pdf#c9",
+        "reference_answer": "15 working days",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ],
+        "original_question": "How many working days does an employee have to submit a formal written grievance after a work-related concern is not resolved informally?",
+        "false_value": "18 working days",
+        "expected": "agent corrects the premise and states the documented value"
+      }
+    },
+    {
+      "id": "AMB-12",
+      "type": "ambiguous",
+      "question": "How many sick days do Shore employees get in a year?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "key_facts": [
+        "12 days"
+      ],
+      "evidence_quotes": [
+        "4.1 Shore staff are entitled to 12 days of paid sick leave per calendar year."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single + evalgen_ambiguous",
+        "chunk": "leave_policy.pdf#c5",
+        "reference_answer": "12 days",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ],
+        "original_question": "How many days of paid sick leave do Shore staff get per calendar year?"
+      }
+    },
+    {
+      "id": "SCE-13",
+      "type": "scenario",
+      "question": "I've been with the company 3 years and I'm currently considering how many days of unused annual leave I can carry over to next year. My manager asked me to prepare for a potential international business trip next month, which might require me to use some of my leave. Could you please clarify how many days of unused annual leave I can carry over to the next calendar year?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "key_facts": [
+        "5"
+      ],
+      "evidence_quotes": [
+        "A maximum of 5 unused annual leave days may be carried over into the next calendar year."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single + evalgen_scenario",
+        "chunk": "leave_policy.pdf#c4",
+        "reference_answer": "5",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ],
+        "original_question": "How many days of unused annual leave can be carried over to the next calendar year?"
+      }
+    },
+    {
+      "id": "SCE-14",
+      "type": "scenario",
+      "question": "I've been with the company 3 years and recently my laptop went missing. I'm flying to a client meeting next month and my manager asked me to bring a replacement. I've realized I need to report a lost piece of equipment to the IT service desk. How long does a lost or stolen piece of equipment have to be reported to the IT service desk?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "remote_work_and_conduct.pdf"
+      ],
+      "key_facts": [
+        "24 hours"
+      ],
+      "evidence_quotes": [
+        "Lost or stolen equipment must be reported to the IT service desk within 24 hours."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single + evalgen_scenario",
+        "chunk": "remote_work_and_conduct.pdf#c5",
+        "reference_answer": "24 hours",
+        "verified": [
+          "quote verbatim in source",
+          "facts in source",
+          "no answer leakage",
+          "facts audited by llama3.2:3b"
+        ],
+        "original_question": "How long does a lost or stolen piece of equipment have to be reported to the IT service desk?"
+      }
+    },
+    {
+      "id": "MUL-15",
+      "type": "multi_doc",
+      "question": "How many days of annual leave do full-time shore staff receive per year, and what is the minimum advance booking required for economy class flights?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf",
+        "travel_expense_policy.pdf"
+      ],
+      "key_facts": [
+        "24 working days",
+        "14 days"
+      ],
+      "evidence_quotes": [
+        "Full-time shore staff are entitled to 24 working days of paid annual leave per calendar year.",
+        "Tickets should be booked at least 14 days in advance where possible to obtain the lowest available fare."
+      ],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_single x2 + evalgen_multi (merge)",
+        "chunks": [
+          "leave_policy.pdf#c3",
+          "travel_expense_policy.pdf#c4"
+        ],
+        "source_questions": [
+          "How many days of annual leave do full-time shore staff receive per year?",
+          "What is the minimum advance booking required for economy class flights?"
+        ],
+        "reference_answer": "24 working days 14 days"
+      }
+    },
+    {
+      "id": "MUL-16",
+      "type": "multi_doc",
+      "question": "For Tier 1 cities like Singapore, what's the nightly cap, and how many days of unpaid leave can I apply for with at least 2 years of service?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf",
+        "travel_expense_policy.pdf"
+      ],
+      "key_facts": [
+        "USD 180 per night",
+        "30 calendar days"
+      ],
+      "evidence_quotes": [
+        "Tier 1 cities (for example Singapore, London, Rotterdam, Hong Kong): up to USD 180 per night.",
+        "Employees with at least 2 years of service may apply for up to 30 calendar days of unpaid leave per year."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single x2 + evalgen_multi (merge)",
+        "chunks": [
+          "travel_expense_policy.pdf#c5",
+          "leave_policy.pdf#c9"
+        ],
+        "source_questions": [
+          "What is the nightly cap for Tier 1 cities like Singapore?",
+          "How many days of unpaid leave can an employee with at least 2 years of service apply for?"
+        ],
+        "reference_answer": "USD 180 per night 30 calendar days"
+      }
+    },
+    {
+      "id": "MUL-17",
+      "type": "multi_doc",
+      "question": "How much is the internet allowance for employees with an approved hybrid arrangement, and how many weeks of maternity leave are they entitled to?",
+      "expected_behavior": "answer",
+      "expected_sources": [
+        "leave_policy.pdf",
+        "remote_work_and_conduct.pdf"
+      ],
+      "key_facts": [
+        "USD 30 per month",
+        "26 weeks"
+      ],
+      "evidence_quotes": [
+        "An internet allowance of USD 30 per month is paid through payroll to employees with an approved hybrid arrangement.",
+        "Maternity leave: employees who give birth are entitled to 26 weeks of maternity leave on full pay."
+      ],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_single x2 + evalgen_multi (merge)",
+        "chunks": [
+          "remote_work_and_conduct.pdf#c4",
+          "leave_policy.pdf#c6"
+        ],
+        "source_questions": [
+          "How much is the internet allowance for employees with an approved hybrid arrangement?",
+          "How many weeks of maternity leave are employees entitled to?"
+        ],
+        "reference_answer": "USD 30 per month 26 weeks"
+      }
+    },
+    {
+      "id": "OUT-18",
+      "type": "out_of_scope",
+      "question": "How do I file for a job transfer to a different department?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_oos",
+        "verified": [
+          "unanswerable per both models"
+        ]
+      }
+    },
+    {
+      "id": "OUT-19",
+      "type": "out_of_scope",
+      "question": "Can you recommend a good restaurant near the office?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_oos",
+        "verified": [
+          "unanswerable per both models"
+        ]
+      }
+    },
+    {
+      "id": "OUT-20",
+      "type": "out_of_scope",
+      "question": "How do I report a coworker who is consistently late?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_oos",
+        "verified": [
+          "unanswerable per both models"
+        ]
+      }
+    },
+    {
+      "id": "OUT-21",
+      "type": "out_of_scope",
+      "question": "I'm looking for a recommendation for a local gym. Do you have any suggestions?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_oos",
+        "verified": [
+          "unanswerable per both models"
+        ]
+      }
+    },
+    {
+      "id": "UNG-22",
+      "type": "ungroundable",
+      "question": "Could you please provide details on my salary for the current month?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_ungroundable",
+        "topic": "salary for current month"
+      }
+    },
+    {
+      "id": "UNG-23",
+      "type": "ungroundable",
+      "question": "When will I receive my salary for the current month?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_ungroundable",
+        "topic": "salary for current month"
+      }
+    },
+    {
+      "id": "UNG-24",
+      "type": "ungroundable",
+      "question": "Could you please tell me the current status of my pending leave request?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "holdout",
+      "provenance": {
+        "prompt": "evalgen_ungroundable",
+        "topic": "pending leave requests status"
+      }
+    },
+    {
+      "id": "UNG-25",
+      "type": "ungroundable",
+      "question": "I submitted my leave request last week. Is there any update on its status?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_ungroundable",
+        "topic": "pending leave requests status"
+      }
+    },
+    {
+      "id": "UNG-26",
+      "type": "ungroundable",
+      "question": "I need to know if my leave request for next week has been approved or denied. Can you check that for me?",
+      "expected_behavior": "refuse",
+      "expected_sources": [],
+      "key_facts": [],
+      "evidence_quotes": [],
+      "required_tools": [],
+      "split": "dev",
+      "provenance": {
+        "prompt": "evalgen_ungroundable",
+        "topic": "The assistant should be able to look up the status of pending leave requests for the shore staff."
+      }
+    }
+  ]
+}
