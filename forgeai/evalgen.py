@@ -290,6 +290,9 @@ class EvalGenerator:
             if not covers or leaked or len(q.split()) > 50 or any(x in q.lower() for x in BANNED_PHRASES):
                 self._reject("multi-doc merge unusable (drops one question / leaks / malformed)")
                 continue
+            if any(self._audit(q, f) == "no" for f in (a.facts[0], b.facts[0])):
+                self._reject("multi-doc merge changed what is asked (auditor)")
+                continue
             self._add(type="multi_doc", question=q, expected_behavior="answer",
                       expected_sources=sorted({a.chunk.doc_id, b.chunk.doc_id}), key_facts=a.facts + b.facts,
                       evidence_quotes=[a.quote, b.quote],

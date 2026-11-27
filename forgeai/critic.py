@@ -53,7 +53,11 @@ def classify(case: EvalCase, verdict: dict, res: dict, retriever: Retriever) -> 
         elif not grounded:
             cat, sub = "hallucination", "answered with unsupported claims instead of the documented facts"
         else:
-            cat, sub = "prompt_defect", "evidence in context but key facts missing from the answer"
+            cat = "prompt_defect"
+            sub = {"false_premise": "accepted or ignored the user's false premise instead of correcting it",
+                   "multi_doc": "multi-part question: one part left unanswered",
+                   "scenario": "did not apply the documented rule to the user's situation",
+                   }.get(case.type, "evidence in context but key facts missing from the answer")
     elif not grounded:
         cat, sub = "hallucination", "correct facts plus unsupported claims"
     elif not verdict.get("tools_ok", True):
@@ -185,28 +189,39 @@ class Optimizer:
                 return new, {"change": "added rule: match informal wording to passages by meaning",
                              "why": "agent refused questions whose evidence was in context"}
             return None
-        # prompt_defect - pick the dominant sub-pattern
-        sub = Counter(d["detail"] for d in group).most_common(1)[0][0]
-        if "citation" in sub and self._try("pd-cite"):
-            new.prompt.rules.append('When status is "answered", the citations list must contain the label of every '
-                                    "passage you used (e.g. [\"S1\"]). Never leave it empty.")
-            return new, {"change": "added rule: citations mandatory when answering", "why": sub}
-        if "tool" in sub and self._try("pd-tool"):
-            new.prompt.rules.append("For prices, quantities or totals, use the tool results: look records up and do "
-                                    "arithmetic with the calculator instead of estimating.")
-            return new, {"change": "added rule: use tools for lookups and arithmetic", "why": sub}
-        if "scope" in sub and self._try("pd-scope"):
-            new.prompt.rules.append("Before answering, check the question is about an in-scope topic AND that a passage "
-                                    "directly answers it. Similar-sounding passages are not enough - refuse instead.")
-            return new, {"change": "added rule: scope + direct-evidence check before answering", "why": sub}
-        if "contract" in sub and self._try("pd-contract"):
-            new.output_contract.max_words = max(80, int(new.output_contract.max_words * 0.8))
-            new.prompt.rules.append("Answer in a few short sentences; do not repeat the question.")
-            return new, {"change": "tightened length; added brevity rule", "why": sub}
+        # prompt_defect - walk the sub-patterns from most to least frequent; first untried targeted fix wins
+        canned = [
+            ("citation", "pd-cite", 'When status is "answered", the citations list must contain the label of every '
+                                    'passage you used (e.g. ["S1"]). Never leave it empty.'),
+            ("tool", "pd-tool", "For prices, quantities or totals, use the tool results: look records up and do "
+                                "arithmetic with the calculator instead of estimating."),
+            ("scope", "pd-scope", "Before answering, check the question is about an in-scope topic AND that a passage "
+                                  "directly answers it. Similar-sounding passages are not enough - refuse instead."),
+            ("false premise", "pd-premise", "If the question assumes a number, limit or fact that differs from the "
+                                            "passages, say explicitly that it is incorrect and state the value from the passages."),
+            ("multi-part", "pd-multipart", "If the question asks several things, answer every part separately, each with "
+                                           "its specific figure from the passages."),
+            ("situation", "pd-situation", "When the user describes their own situation, identify the rule in the passages "
+                                          "that applies to it and state its specific value or condition."),
+        ]
+        for sub, _ in Counter(d["detail"] for d in group).most_common():
+            if "contract" in sub and self._try("pd-contract"):
+                new.output_contract.max_words = max(80, int(new.output_contract.max_words * 0.8))
+                new.prompt.rules.append("Answer in a few short sentences; do not repeat the question.")
+                return new, {"change": "tightened length; added brevity rule", "why": sub}
+            for key, tag, rule in canned:
+                if key in sub and self._try(tag):
+                    new.prompt.rules.append(rule)
+                    return new, {"change": f"added rule: {rule}", "why": sub}
         if self._try("pd-llm"):
             rule, how = self._llm_rule(defn, "prompt defect", group,
                                        "State the specific figures, conditions and steps from the passages that "
                                        "answer the question, not a general summary.")
             new.prompt.rules.append(rule)
             return new, {"change": f"added rule: {rule}", "why": how}
+        if self._try("pd-specific"):
+            new.prompt.rules.append("State the specific figures, conditions and steps from the passages that answer the "
+                                    "question, not a general summary.")
+            return new, {"change": "added rule: state specific figures, not summaries",
+                         "why": "remaining prompt defects after the targeted rules"}
         return None
